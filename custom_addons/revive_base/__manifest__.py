@@ -32,4 +32,8 @@ dépendent de celui-ci.
     "demo": [],
     "installable": True,
     "application": True,
+    'data': [
+    'security/ir.model.access.csv',
+    'views/repair_order_views.xml',
+],
 }
