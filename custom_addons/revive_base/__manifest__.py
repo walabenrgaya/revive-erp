@@ -26,8 +26,9 @@ dépendent de celui-ci.
         "website_sale_loyalty",
         "base_automation",
     ],
-    "data": [
+        "data": [
         "security/ir.model.access.csv",
+        "views/repair_order_views.xml",
     ],
     "demo": [],
     "installable": True,
