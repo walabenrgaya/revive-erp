@@ -17,6 +17,28 @@
         <value eval="{'name': 'Accepté', 'sequence': 5}"/>
     </function>
 
+    <!-- Noms en français : sans ça, une base en français garde « Qualifié », « Proposition », « Gagné » -->
+    <function model="crm.stage" name="update_field_translations">
+        <value eval="[ref('crm.stage_lead1')]"/>
+        <value>name</value>
+        <value eval="{'fr_FR': 'Nouveau'}"/>
+    </function>
+    <function model="crm.stage" name="update_field_translations">
+        <value eval="[ref('crm.stage_lead2')]"/>
+        <value>name</value>
+        <value eval="{'fr_FR': 'Diagnostic IA'}"/>
+    </function>
+    <function model="crm.stage" name="update_field_translations">
+        <value eval="[ref('crm.stage_lead3')]"/>
+        <value>name</value>
+        <value eval="{'fr_FR': 'Diagnostic manuel'}"/>
+    </function>
+    <function model="crm.stage" name="update_field_translations">
+        <value eval="[ref('crm.stage_lead4')]"/>
+        <value>name</value>
+        <value eval="{'fr_FR': 'Accepté'}"/>
+    </function>
+
     <record id="stage_quote_sent" model="crm.stage">
         <field name="name">Devis envoyé</field>
         <field name="sequence">4</field>
