@@ -26,14 +26,19 @@ dépendent de celui-ci.
         "website_sale_loyalty",
         "base_automation",
     ],
-        "data": [
+          "data": [
         "security/ir.model.access.csv",
         "views/repair_order_views.xml",
+        "data/crm_data.xml",
+        "data/users_data.xml",
+        "data/product_data.xml",
     ],
     "demo": [
-         "demo/devices.xml",
+        "demo/devices.xml",
     ],
     "installable": True,
     "application": True,
-
 }
+
+
+
