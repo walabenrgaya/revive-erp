@@ -71,18 +71,35 @@ Valeurs de `event_type` :
 
 ## 5. Méthodes appelées par n8n (workflow 2, Elaa)
 
+### Trouver le passeport à partir de `lot_id`
+
+Le webhook envoie `lot_id` (le numéro de série), pas l'identifiant du passeport. Il faut donc 2 appels :
+
+1. Lire `x_passport_id` sur `stock.lot` :
+   `"stock.lot", "read", [[lot_id], ["x_passport_id"]]`
+   Réponse : `[{"id": 15, "x_passport_id": [7, "SN-0001"]}]`. L'identifiant du passeport est `7`.
+2. Appeler la méthode sur ce passeport :
+   `"revive.passport", "get_passport_data", [[7]]`
+
+Si `x_passport_id` vaut `false`, l'appareil n'a pas de passeport : le workflow passe par sa branche d'erreur.
+
+### Méthodes
+
 - `get_passport_data()` : renvoie les données du passeport
 - `mark_for_sale(product_tmpl_id)` : état `for_sale` + événement `resale`
 - `mark_as_donor()` : état `donor` + événement `donor`
 
-Exemple de réponse de `get_passport_data` (valeurs fictives) :
+### Exemple de réponse de `get_passport_data` (valeurs fictives)
 
 ```json
 {
   "serial": "SN-0001",
-  "model": "iPhone 12 (modèle)",
+  "model": "iPhone 12",
+  "category": "Smartphone",
   "grade": "A",
   "battery": 89,
+  "co2_saved_kg": 50.0,
+  "waste_saved_kg": 0.2,
   "events": [
     {
       "date": "2026-12-16 10:00:00",
@@ -104,26 +121,3 @@ Exemple de réponse de `get_passport_data` (valeurs fictives) :
 ```
 
 `seller_partner_id` sert uniquement à créditer les points. Il ne doit jamais apparaître sur la page publique ni dans le chatbot.
-
-## 6. Décisions prises en réunion
-
-- État du passeport quand un appareil **client** est réparé et rendu : `returned`
-- États qui comptent dans le CO₂ économisé : `for_sale`, `sold` et `returned`
-
-## 7. Champs visibles sur la page publique `/passport/<token>`
-
-Accessible sans connexion, via le QR code collé sur l'appareil.
-
-| Affiché | Champ source | Remarque |
-|---|---|---|
-| Numéro de série | `name` | |
-| Modèle | `product_id` | |
-| Grade | `grade` | |
-| Batterie (%) | `battery_health` | |
-| Historique | `event_ids` : `date`, `event_type`, `description`, `part_ids` | **Sans** `partner_id` |
-| CO₂ économisé | `co2_saved_kg` | |
-| QR code | `qr_url` | |
-
-Propriétaires : affichés comme « Propriétaire 1, 2… » si besoin, jamais avec nom ni e-mail.
-
-Jamais affichés publiquement : `partner_id`, `seller_partner_id`, nom ou e-mail d'un client, et tout ce qui est renvoyé à n8n pour les points.
