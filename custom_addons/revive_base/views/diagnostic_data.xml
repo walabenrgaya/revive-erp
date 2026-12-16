@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="page_diagnostic" model="website.page">
+        <field name="name">Diagnostic gratuit</field>
+        <field name="url">/diagnostic</field>
+        <field name="website_published" eval="True"/>
+        <field name="view_id" ref="revive_base.diagnostic_page_template"/>
+    </record>
+
+    <record id="menu_diagnostic" model="website.menu">
+        <field name="name">Diagnostic gratuit</field>
+        <field name="url">/diagnostic</field>
+        <field name="parent_id" ref="website.main_menu"/>
+        <field name="sequence">60</field>
+    </record>
+
+    <function model="ir.model.fields" name="formbuilder_whitelist">
+        <value>crm.lead</value>
+        <value eval="['x_device_model_id', 'description']"/>
+    </function>
+</odoo>

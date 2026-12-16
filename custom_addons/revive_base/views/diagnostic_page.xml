@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="diagnostic_page_template" name="Diagnostic gratuit">
+        <t t-call="website.layout">
+            <div id="wrap" class="oe_structure">
+                <section class="s_website_form pt48 pb48" data-vcss="001" data-snippet="s_website_form">
+                    <div class="container" style="max-width: 720px;">
+                        <h1 class="mb-3">Diagnostic gratuit</h1>
+                        <p class="mb-4">Décrivez la panne de votre appareil et envoyez-nous des photos. Nous vous répondons avec un devis.</p>
+                        <form action="/website/form/" method="post" enctype="multipart/form-data"
+                              class="o_mark_required" data-mark="*" data-pre-fill="true"
+                              data-model_name="crm.lead" data-success-mode="redirect"
+                              data-success-page="/contactus-thank-you">
+                            <div class="s_website_form_rows row s_col_no_bgcolor">
+
+                                <div class="mb-3 col-12 s_website_form_field s_website_form_dnone">
+                                    <input type="hidden" class="form-control s_website_form_input" name="name" value="Demande de diagnostic"/>
+                                </div>
+
+                                <div class="mb-3 col-12 s_website_form_field s_website_form_required" data-type="char" data-name="Field">
+                                    <label class="s_website_form_label" for="diag_nom">
+                                        <span class="s_website_form_label_content">Nom</span>
+                                        <span class="s_website_form_mark"> *</span>
+                                    </label>
+                                    <input id="diag_nom" type="text" class="form-control s_website_form_input" name="contact_name" required="1"/>
+                                </div>
+
+                                <div class="mb-3 col-12 s_website_form_field s_website_form_required" data-type="email" data-name="Field">
+                                    <label class="s_website_form_label" for="diag_email">
+                                        <span class="s_website_form_label_content">E-mail</span>
+                                        <span class="s_website_form_mark"> *</span>
+                                    </label>
+                                    <input id="diag_email" type="email" class="form-control s_website_form_input" name="email_from" required="1"/>
+                                </div>
+
+                                <div class="mb-3 col-12 s_website_form_field" data-type="tel" data-name="Field">
+                                    <label class="s_website_form_label" for="diag_tel">
+                                        <span class="s_website_form_label_content">Téléphone</span>
+                                    </label>
+                                    <input id="diag_tel" type="tel" class="form-control s_website_form_input" name="phone"/>
+                                </div>
+
+                                <div class="mb-3 col-12 s_website_form_field s_website_form_required" data-type="char" data-name="Field">
+                                    <label class="s_website_form_label" for="diag_type">
+                                        <span class="s_website_form_label_content">Type d'appareil</span>
+                                        <span class="s_website_form_mark"> *</span>
+                                    </label>
+                                    <select id="diag_type" class="form-select s_website_form_input" name="Type d'appareil" required="1">
+                                        <option value="">Choisir...</option>
+                                        <option value="Smartphone">Smartphone</option>
+                                        <option value="Ordinateur portable">Ordinateur portable</option>
+                                        <option value="Tablette">Tablette</option>
+                                    </select>
+                                </div>
+
+                                <div class="mb-3 col-12 s_website_form_field s_website_form_required" data-type="many2one" data-name="Field">
+                                    <label class="s_website_form_label" for="diag_modele">
+                                        <span class="s_website_form_label_content">Modèle</span>
+                                        <span class="s_website_form_mark"> *</span>
+                                    </label>
+                                    <select id="diag_modele" class="form-select s_website_form_input" name="x_device_model_id" required="1">
+                                        <option value="">Choisir...</option>
+                                        <t t-foreach="request.env['product.template'].sudo().search([('x_reference_value', '&gt;', 0)], order='name')" t-as="modele">
+                                            <option t-att-value="modele.id" t-out="modele.name"/>
+                                        </t>
+                                    </select>
+                                </div>
+
+                                <div class="mb-3 col-12 s_website_form_field s_website_form_required" data-type="text" data-name="Field">
+                                    <label class="s_website_form_label" for="diag_desc">
+                                        <span class="s_website_form_label_content">Description de la panne</span>
+                                        <span class="s_website_form_mark"> *</span>
+                                    </label>
+                                    <textarea id="diag_desc" class="form-control s_website_form_input" name="description" rows="4" required="1"/>
+                                </div>
+
+                                <div class="mb-3 col-12 s_website_form_field" data-type="binary" data-name="Field">
+                                    <label class="s_website_form_label" for="diag_photos">
+                                        <span class="s_website_form_label_content">Photos de l'appareil</span>
+                                    </label>
+                                    <input id="diag_photos" type="file" class="form-control s_website_form_input" name="photos" multiple="1" accept="image/*"/>
+                                </div>
+
+                                <div class="mb-0 col-12 s_website_form_submit" data-name="Submit Button">
+                                    <div class="s_website_form_label"/>
+                                    <a href="#" role="button" class="btn btn-primary s_website_form_send">Envoyer ma demande</a>
+                                    <span id="s_website_form_result"/>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+            </div>
+        </t>
+    </template>
+</odoo>
