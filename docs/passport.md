@@ -109,3 +109,21 @@ Exemple de réponse de `get_passport_data` (valeurs fictives) :
 
 - État du passeport quand un appareil **client** est réparé et rendu : `returned`
 - États qui comptent dans le CO₂ économisé : `for_sale`, `sold` et `returned`
+
+## 7. Champs visibles sur la page publique `/passport/<token>`
+
+Accessible sans connexion, via le QR code collé sur l'appareil.
+
+| Affiché | Champ source | Remarque |
+|---|---|---|
+| Numéro de série | `name` | |
+| Modèle | `product_id` | |
+| Grade | `grade` | |
+| Batterie (%) | `battery_health` | |
+| Historique | `event_ids` : `date`, `event_type`, `description`, `part_ids` | **Sans** `partner_id` |
+| CO₂ économisé | `co2_saved_kg` | |
+| QR code | `qr_url` | |
+
+Propriétaires : affichés comme « Propriétaire 1, 2… » si besoin, jamais avec nom ni e-mail.
+
+Jamais affichés publiquement : `partner_id`, `seller_partner_id`, nom ou e-mail d'un client, et tout ce qui est renvoyé à n8n pour les points.
