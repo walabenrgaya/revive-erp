@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Tâche 15 : widget du chatbot ReVive sur toutes les pages du site.
+        Le chatbot est le workflow n8n « ReVive — Chatbot (tâche 15) » (workflows/chatbot-revive.json).
+        L'URL vient du nœud Chat Trigger (mode Embedded Chat, accès public).
+    -->
+    <template id="revive_chat_widget" inherit_id="website.layout" name="ReVive : widget du chatbot">
+        <xpath expr="//body" position="inside">
+            <link href="https://cdn.jsdelivr.net/npm/@n8n/chat/dist/style.css" rel="stylesheet"/>
+            <script type="module">
+                import { createChat } from 'https://cdn.jsdelivr.net/npm/@n8n/chat/dist/chat.bundle.es.js';
+                createChat({
+                    webhookUrl: 'http://localhost:5678/webhook/a3f6c1d2-5b7e-4c89-9f10-2e4d6b8a0c15/chat',
+                    defaultLanguage: 'en',
+                    showWelcomeScreen: false,
+                    initialMessages: [
+                        'Bonjour ! Je suis l’assistant ReVive.',
+                        'Je peux vous donner l’état de votre réparation : préparez sa référence et votre e-mail.',
+                    ],
+                    i18n: {
+                        en: {
+                            title: 'Assistant ReVive',
+                            subtitle: 'Réparation et appareils reconditionnés',
+                            footer: '',
+                            getStarted: 'Nouvelle conversation',
+                            inputPlaceholder: 'Écrivez votre question…',
+                            closeButtonTooltip: 'Fermer',
+                        },
+                    },
+                });
+            </script>
+        </xpath>
+    </template>
+</odoo>

@@ -29,6 +29,7 @@ dépendent de celui-ci.
           "data": [
         "security/ir.model.access.csv",
         "views/repair_order_views.xml",
+        "views/website_chat_widget.xml",
         "data/crm_data.xml",
         "data/users_data.xml",
         "data/product_data.xml",
