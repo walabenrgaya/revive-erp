@@ -1,0 +1,93 @@
+{
+  "name": "WF1 - Diagnostic IA",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "revive-diagnostic",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "e93a75f6-b384-48d4-a183-3c652148246a",
+      "name": "Webhook",
+      "webhookId": "b1b22cf6-ee45-496f-872a-a1855909cf71"
+    },
+    {
+      "parameters": {
+        "authentication": "odooApi",
+        "resource": "custom",
+        "customResource": {
+          "__rl": true,
+          "value": "ir.attachment",
+          "mode": "id"
+        },
+        "options": {
+          "fieldsList": "name,mimetype,datas"
+        },
+        "filters": {
+          "filter": [
+            {
+              "fieldName": "res_model",
+              "value": "crm.lead"
+            },
+            {
+              "fieldName": "res_id",
+              "value": "={{ $json.body._id }}"
+            },
+            {
+              "fieldName": "mimetype",
+              "operator": "like",
+              "value": "image"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.odoo",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "e2a314ee-0d17-4e56-b430-1919eeee3c8b",
+      "name": "lire photo",
+      "credentials": {
+        "odooApi": {
+          "id": "gCBTDJLi6LMC0jaA",
+          "name": "Odoo account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "lire photo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "788c0830-dd48-4c3d-a6e1-890d9b3d0379",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d97066fcb2df886993e7640823f52442daf3dbbf4d7f2bbdfef458237cd533c8"
+  },
+  "nodeGroups": [],
+  "id": "TDu997EC1dICs02v",
+  "tags": []
+}
