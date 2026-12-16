@@ -35,5 +35,5 @@ dépendent de celui-ci.
     ],
     "installable": True,
     "application": True,
-  
+
 }
