@@ -1,0 +1,240 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="categ_smartphone" model="product.category">
+        <field name="name">Smartphone</field>
+    </record>
+    <record id="categ_laptop" model="product.category">
+        <field name="name">Ordinateur portable</field>
+    </record>
+    <record id="categ_tablet" model="product.category">
+        <field name="name">Tablette</field>
+    </record>
+        <record id="device_galaxy_a54" model="product.template">
+        <field name="name">Samsung Galaxy A54</field>
+        <field name="categ_id" ref="categ_smartphone"/>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="x_reference_value">900</field>
+    </record>
+    <record id="device_iphone_12" model="product.template">
+        <field name="name">iPhone 12</field>
+        <field name="categ_id" ref="categ_smartphone"/>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="x_reference_value">1200</field>
+    </record>
+    <record id="device_redmi_note_12" model="product.template">
+        <field name="name">Xiaomi Redmi Note 12</field>
+        <field name="categ_id" ref="categ_smartphone"/>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="x_reference_value">600</field>
+    </record>
+    <record id="device_thinkpad_t480" model="product.template">
+        <field name="name">Lenovo ThinkPad T480</field>
+        <field name="categ_id" ref="categ_laptop"/>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="x_reference_value">1100</field>
+    </record>
+    <record id="device_hp_840" model="product.template">
+        <field name="name">HP EliteBook 840 G6</field>
+        <field name="categ_id" ref="categ_laptop"/>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="x_reference_value">1300</field>
+    </record>
+    <record id="device_ipad_9" model="product.template">
+        <field name="name">iPad 9</field>
+        <field name="categ_id" ref="categ_tablet"/>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="x_reference_value">950</field>
+    </record>
+    <record id="device_tab_a8" model="product.template">
+        <field name="name">Samsung Galaxy Tab A8</field>
+        <field name="categ_id" ref="categ_tablet"/>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="x_reference_value">550</field>
+    </record>
+        <record id="categ_parts" model="product.category">
+        <field name="name">Pièces détachées</field>
+    </record>
+
+    <record id="part_screen_a54" model="product.product">
+        <field name="name">Écran Galaxy A54</field>
+        <field name="categ_id" ref="categ_parts"/>
+        <field name="is_storable" eval="True"/>
+        <field name="standard_price">150</field>
+        <field name="list_price">220</field>
+    </record>
+    <record id="part_screen_ip12" model="product.product">
+        <field name="name">Écran iPhone 12</field>
+        <field name="categ_id" ref="categ_parts"/>
+        <field name="is_storable" eval="True"/>
+        <field name="standard_price">200</field>
+        <field name="list_price">290</field>
+    </record>
+    <record id="part_batt_a54" model="product.product">
+        <field name="name">Batterie Galaxy A54</field>
+        <field name="categ_id" ref="categ_parts"/>
+        <field name="is_storable" eval="True"/>
+        <field name="standard_price">45</field>
+        <field name="list_price">80</field>
+    </record>
+    <record id="part_batt_ip12" model="product.product">
+        <field name="name">Batterie iPhone 12</field>
+        <field name="categ_id" ref="categ_parts"/>
+        <field name="is_storable" eval="True"/>
+        <field name="standard_price">60</field>
+        <field name="list_price">100</field>
+    </record>
+    <record id="part_port_usbc" model="product.product">
+        <field name="name">Connecteur de charge USB-C</field>
+        <field name="categ_id" ref="categ_parts"/>
+        <field name="is_storable" eval="True"/>
+        <field name="standard_price">15</field>
+        <field name="list_price">35</field>
+    </record>
+    <record id="part_camera_a54" model="product.product">
+        <field name="name">Caméra arrière Galaxy A54</field>
+        <field name="categ_id" ref="categ_parts"/>
+        <field name="is_storable" eval="True"/>
+        <field name="standard_price">70</field>
+        <field name="list_price">120</field>
+    </record>
+    <record id="part_keyboard_t480" model="product.product">
+        <field name="name">Clavier ThinkPad T480</field>
+        <field name="categ_id" ref="categ_parts"/>
+        <field name="is_storable" eval="True"/>
+        <field name="standard_price">55</field>
+        <field name="list_price">95</field>
+    </record>
+    <record id="part_ssd_256" model="product.product">
+        <field name="name">SSD 256 Go</field>
+        <field name="categ_id" ref="categ_parts"/>
+        <field name="is_storable" eval="True"/>
+        <field name="standard_price">80</field>
+        <field name="list_price">130</field>
+    </record>
+    <record id="part_ram_8" model="product.product">
+        <field name="name">RAM 8 Go DDR4</field>
+        <field name="categ_id" ref="categ_parts"/>
+        <field name="is_storable" eval="True"/>
+        <field name="standard_price">60</field>
+        <field name="list_price">100</field>
+    </record>
+    <!-- Cette pièce reste à 0 en stock -->
+    <record id="part_screen_ipad" model="product.product">
+        <field name="name">Écran iPad 9</field>
+        <field name="categ_id" ref="categ_parts"/>
+        <field name="is_storable" eval="True"/>
+        <field name="standard_price">180</field>
+        <field name="list_price">270</field>
+    </record>
+        <record id="quant_screen_a54" model="stock.quant">
+        <field name="product_id" ref="part_screen_a54"/>
+        <field name="location_id" ref="stock.stock_location_stock"/>
+        <field name="inventory_quantity">10</field>
+    </record>
+    <record id="quant_screen_ip12" model="stock.quant">
+        <field name="product_id" ref="part_screen_ip12"/>
+        <field name="location_id" ref="stock.stock_location_stock"/>
+        <field name="inventory_quantity">8</field>
+    </record>
+    <record id="quant_batt_a54" model="stock.quant">
+        <field name="product_id" ref="part_batt_a54"/>
+        <field name="location_id" ref="stock.stock_location_stock"/>
+        <field name="inventory_quantity">15</field>
+    </record>
+    <record id="quant_batt_ip12" model="stock.quant">
+        <field name="product_id" ref="part_batt_ip12"/>
+        <field name="location_id" ref="stock.stock_location_stock"/>
+        <field name="inventory_quantity">12</field>
+    </record>
+    <record id="quant_port_usbc" model="stock.quant">
+        <field name="product_id" ref="part_port_usbc"/>
+        <field name="location_id" ref="stock.stock_location_stock"/>
+        <field name="inventory_quantity">20</field>
+    </record>
+    <record id="quant_camera_a54" model="stock.quant">
+        <field name="product_id" ref="part_camera_a54"/>
+        <field name="location_id" ref="stock.stock_location_stock"/>
+        <field name="inventory_quantity">5</field>
+    </record>
+    <record id="quant_keyboard_t480" model="stock.quant">
+        <field name="product_id" ref="part_keyboard_t480"/>
+        <field name="location_id" ref="stock.stock_location_stock"/>
+        <field name="inventory_quantity">6</field>
+    </record>
+    <record id="quant_ssd_256" model="stock.quant">
+        <field name="product_id" ref="part_ssd_256"/>
+        <field name="location_id" ref="stock.stock_location_stock"/>
+        <field name="inventory_quantity">9</field>
+    </record>
+    <record id="quant_ram_8" model="stock.quant">
+        <field name="product_id" ref="part_ram_8"/>
+        <field name="location_id" ref="stock.stock_location_stock"/>
+        <field name="inventory_quantity">14</field>
+    </record>
+
+    <function model="stock.quant" name="action_apply_inventory">
+        <value eval="[ref('quant_screen_a54'), ref('quant_screen_ip12'),
+                      ref('quant_batt_a54'), ref('quant_batt_ip12'),
+                      ref('quant_port_usbc'), ref('quant_camera_a54'),
+                      ref('quant_keyboard_t480'), ref('quant_ssd_256'),
+                      ref('quant_ram_8')]"/>
+    </function>
+        <record id="supplier_parts" model="res.partner">
+        <field name="name">TunisParts Distribution</field>
+        <field name="is_company" eval="True"/>
+        <field name="email">contact@tunisparts.example.com</field>
+        <field name="city">Sousse</field>
+        <field name="supplier_rank">1</field>
+    </record>
+
+    <record id="client_test_1" model="res.partner">
+        <field name="name">Client Test 1</field>
+        <field name="email">client1@example.com</field>
+        <field name="phone">+216 00 000 001</field>
+        <field name="city">Sousse</field>
+        <field name="customer_rank">1</field>
+    </record>
+    <record id="client_test_2" model="res.partner">
+        <field name="name">Client Test 2</field>
+        <field name="email">client2@example.com</field>
+        <field name="phone">+216 00 000 002</field>
+        <field name="city">Tunis</field>
+        <field name="customer_rank">1</field>
+    </record>
+        <record id="sale_01" model="sale.order"><field name="partner_id" ref="client_test_1"/><field name="date_order">2026-09-03 10:00:00</field><field name="state">sale</field></record>
+    <record id="sale_line_01" model="sale.order.line"><field name="order_id" ref="sale_01"/><field name="product_id" model="product.product" search="[('product_tmpl_id','=',ref('device_galaxy_a54'))]"/><field name="name">Galaxy A54 reconditionné - Grade A - Batterie 95%</field><field name="price_unit">700</field></record>
+
+    <record id="sale_02" model="sale.order"><field name="partner_id" ref="client_test_2"/><field name="date_order">2026-09-12 10:00:00</field><field name="state">sale</field></record>
+    <record id="sale_line_02" model="sale.order.line"><field name="order_id" ref="sale_02"/><field name="product_id" model="product.product" search="[('product_tmpl_id','=',ref('device_galaxy_a54'))]"/><field name="name">Galaxy A54 reconditionné - Grade B - Batterie 87%</field><field name="price_unit">600</field></record>
+
+    <record id="sale_03" model="sale.order"><field name="partner_id" ref="client_test_1"/><field name="date_order">2026-09-20 10:00:00</field><field name="state">sale</field></record>
+    <record id="sale_line_03" model="sale.order.line"><field name="order_id" ref="sale_03"/><field name="product_id" model="product.product" search="[('product_tmpl_id','=',ref('device_iphone_12'))]"/><field name="name">iPhone 12 reconditionné - Grade A - Batterie 92%</field><field name="price_unit">950</field></record>
+
+    <record id="sale_04" model="sale.order"><field name="partner_id" ref="client_test_2"/><field name="date_order">2026-10-02 10:00:00</field><field name="state">sale</field></record>
+    <record id="sale_line_04" model="sale.order.line"><field name="order_id" ref="sale_04"/><field name="product_id" model="product.product" search="[('product_tmpl_id','=',ref('device_iphone_12'))]"/><field name="name">iPhone 12 reconditionné - Grade C - Batterie 80%</field><field name="price_unit">700</field></record>
+
+    <record id="sale_05" model="sale.order"><field name="partner_id" ref="client_test_1"/><field name="date_order">2026-10-11 10:00:00</field><field name="state">sale</field></record>
+    <record id="sale_line_05" model="sale.order.line"><field name="order_id" ref="sale_05"/><field name="product_id" model="product.product" search="[('product_tmpl_id','=',ref('device_redmi_note_12'))]"/><field name="name">Redmi Note 12 reconditionné - Grade B - Batterie 88%</field><field name="price_unit">400</field></record>
+
+    <record id="sale_06" model="sale.order"><field name="partner_id" ref="client_test_2"/><field name="date_order">2026-10-22 10:00:00</field><field name="state">sale</field></record>
+    <record id="sale_line_06" model="sale.order.line"><field name="order_id" ref="sale_06"/><field name="product_id" model="product.product" search="[('product_tmpl_id','=',ref('device_thinkpad_t480'))]"/><field name="name">ThinkPad T480 reconditionné - Grade A - Batterie 90%</field><field name="price_unit">900</field></record>
+
+    <record id="sale_07" model="sale.order"><field name="partner_id" ref="client_test_1"/><field name="date_order">2026-11-04 10:00:00</field><field name="state">sale</field></record>
+    <record id="sale_line_07" model="sale.order.line"><field name="order_id" ref="sale_07"/><field name="product_id" model="product.product" search="[('product_tmpl_id','=',ref('device_hp_840'))]"/><field name="name">HP EliteBook 840 reconditionné - Grade B - Batterie 85%</field><field name="price_unit">950</field></record>
+
+    <record id="sale_08" model="sale.order"><field name="partner_id" ref="client_test_2"/><field name="date_order">2026-11-15 10:00:00</field><field name="state">sale</field></record>
+    <record id="sale_line_08" model="sale.order.line"><field name="order_id" ref="sale_08"/><field name="product_id" model="product.product" search="[('product_tmpl_id','=',ref('device_ipad_9'))]"/><field name="name">iPad 9 reconditionné - Grade A - Batterie 93%</field><field name="price_unit">750</field></record>
+
+    <record id="sale_09" model="sale.order"><field name="partner_id" ref="client_test_1"/><field name="date_order">2026-11-26 10:00:00</field><field name="state">sale</field></record>
+    <record id="sale_line_09" model="sale.order.line"><field name="order_id" ref="sale_09"/><field name="product_id" model="product.product" search="[('product_tmpl_id','=',ref('device_tab_a8'))]"/><field name="name">Galaxy Tab A8 reconditionnée - Grade B - Batterie 86%</field><field name="price_unit">370</field></record>
+
+    <record id="sale_10" model="sale.order"><field name="partner_id" ref="client_test_2"/><field name="date_order">2026-12-05 10:00:00</field><field name="state">sale</field></record>
+    <record id="sale_line_10" model="sale.order.line"><field name="order_id" ref="sale_10"/><field name="product_id" model="product.product" search="[('product_tmpl_id','=',ref('device_galaxy_a54'))]"/><field name="name">Galaxy A54 reconditionné - Grade C - Batterie 81%</field><field name="price_unit">500</field></record>
+</odoo>
