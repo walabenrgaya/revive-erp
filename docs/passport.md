@@ -73,7 +73,7 @@ Valeurs de `event_type` :
 
 ### Trouver le passeport à partir de `lot_id`
 
-Le webhook envoie `lot_id` (le numéro de série), pas l'identifiant du passeport. Il faut donc 2 appels :
+Le webhook envoie `lot_id` (l'identifiant de la fiche stock.lot, par exemple 15), pas l'identifiant du passeport. Il faut donc 2 appels :
 
 1. Lire `x_passport_id` sur `stock.lot` :
    `"stock.lot", "read", [[lot_id], ["x_passport_id"]]`
