@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="user_n8n" model="res.users">
+        <field name="name">n8n</field>
+        <field name="login">n8n@revive.local</field>
+        <field name="email">n8n@revive.local</field>
+        <field name="password">n8n_revive</field>
+        <field name="group_ids" eval="[
+            (4, ref('base.group_user')),
+            (4, ref('sales_team.group_sale_salesman_all_leads')),
+            (4, ref('stock.group_stock_user')),
+            (4, ref('purchase.group_purchase_user')),
+        ]"/>
+    </record>
+</odoo>
