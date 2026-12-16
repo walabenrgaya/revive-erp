@@ -1,0 +1,111 @@
+# Passeport produit : modèles et champs
+
+Module : `revive_passport`
+Responsables : Oussema (back-end), Mohamed Aziz (front-end)
+
+Les noms ci-dessous ne changent plus sans l'accord de toute l'équipe.
+
+## 1. `revive.device.category` : catégorie d'appareil
+
+| Champ | Type | Description |
+|---|---|---|
+| `name` | Char | Smartphone, ordinateur portable, tablette |
+| `co2_saved_kg` | Float | kg de CO₂ économisés par appareil sauvé |
+| `waste_saved_kg` | Float | kg de déchets évités par appareil sauvé |
+| `source` | Char | Source du chiffre (Base Empreinte, ADEME) |
+
+## 2. `revive.passport` : passeport
+
+| Champ | Type | Description |
+|---|---|---|
+| `name` | Char, lié à `lot_id.name` | Numéro de série |
+| `lot_id` | Many2one `stock.lot`, obligatoire | Appareil concerné |
+| `product_id` | Many2one `product.product`, lié à `lot_id.product_id` | Modèle |
+| `category_id` | Many2one `revive.device.category` | Catégorie |
+| `token` | Char, unique, lecture seule | Jeton aléatoire de la page publique |
+| `grade` | Selection | `A`, `B`, `C` |
+| `battery_health` | Integer | 0 à 100 (%) |
+| `state` | Selection | Voir ci-dessous |
+| `event_ids` | One2many `revive.passport.event` | Historique |
+| `co2_saved_kg` | Float, calculé et stocké | CO₂ économisé |
+| `waste_saved_kg` | Float, calculé et stocké | Déchets évités |
+| `qr_url` | Char, calculé | Adresse de l'image du QR code |
+
+Valeurs de `state` :
+
+| Valeur | Libellé |
+|---|---|
+| `in_repair` | En atelier |
+| `for_sale` | En vente |
+| `sold` | Vendu |
+| `donor` | Donneur |
+| `returned` | Rendu au client |
+
+## 3. `revive.passport.event` : événement
+
+| Champ | Type | Description |
+|---|---|---|
+| `passport_id` | Many2one `revive.passport`, obligatoire | Passeport |
+| `date` | Datetime | Date de l'événement |
+| `event_type` | Selection | Voir ci-dessous |
+| `description` | Text | Ce qui a été fait (sans donnée personnelle) |
+| `part_ids` | Many2many `product.product` | Pièces utilisées |
+| `partner_id` | Many2one `res.partner` | Propriétaire (jamais affiché en public) |
+
+Valeurs de `event_type` :
+
+| Valeur | Libellé |
+|---|---|
+| `diagnostic` | Diagnostic |
+| `repair` | Réparation |
+| `test` | Test |
+| `resale` | Remise en vente |
+| `buyback` | Rachat (`partner_id` = client vendeur) |
+| `donor` | Classé donneur |
+
+## 4. Champ ajouté sur `stock.lot`
+
+| Champ | Type |
+|---|---|
+| `x_passport_id` | Many2one `revive.passport` |
+
+## 5. Méthodes appelées par n8n (workflow 2, Elaa)
+
+- `get_passport_data()` : renvoie les données du passeport
+- `mark_for_sale(product_tmpl_id)` : état `for_sale` + événement `resale`
+- `mark_as_donor()` : état `donor` + événement `donor`
+
+Exemple de réponse de `get_passport_data` (valeurs fictives) :
+
+```json
+{
+  "serial": "SN-0001",
+  "model": "iPhone 12 (modèle)",
+  "grade": "A",
+  "battery": 89,
+  "events": [
+    {
+      "date": "2026-12-16 10:00:00",
+      "type": "buyback",
+      "description": "Appareil racheté",
+      "parts": []
+    },
+    {
+      "date": "2026-12-17 15:30:00",
+      "type": "repair",
+      "description": "Écran remplacé",
+      "parts": ["Écran iPhone 12"]
+    }
+  ],
+  "public_url": "/passport/JETON",
+  "qr_url": "/report/barcode/?barcode_type=QR&value=...",
+  "seller_partner_id": 42
+}
+```
+
+`seller_partner_id` sert uniquement à créditer les points. Il ne doit jamais apparaître sur la page publique ni dans le chatbot.
+
+## 6. Décisions prises en réunion
+
+- État du passeport quand un appareil **client** est réparé et rendu : `returned`
+- États qui comptent dans le CO₂ économisé : `for_sale`, `sold` et `returned`
