@@ -30,8 +30,10 @@ dépendent de celui-ci.
         "security/ir.model.access.csv",
         "views/repair_order_views.xml",
     ],
-    "demo": [],
+    "demo": [
+         "demo/devices.xml",
+    ],
     "installable": True,
     "application": True,
- 
+
 }
