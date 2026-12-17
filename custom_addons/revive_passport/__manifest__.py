@@ -9,7 +9,9 @@
         "security/ir.model.access.csv",
         "data/device_categories.xml",
         "views/passport_views.xml",
+        "views/impact_views.xml",
     ],
+    "demo": ["demo/impact_demo.xml"],
     "application": True,
     "license": "LGPL-3",
 }
