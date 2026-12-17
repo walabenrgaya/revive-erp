@@ -1,6 +1,10 @@
 import secrets
+from urllib.parse import quote
 
-from odoo import fields, models
+from odoo import api, fields, models
+
+# États qui comptent dans l'impact (décision de réunion, docs/passport.md §6)
+SAVED_STATES = ("for_sale", "sold", "returned")
 
 
 class Passport(models.Model):
@@ -31,9 +35,98 @@ class Passport(models.Model):
     event_ids = fields.One2many(
         "revive.passport.event", "passport_id", string="Historique")
 
-    # Ces trois champs seront calculés à la tâche 18.
-    co2_saved_kg = fields.Float("CO₂ économisé (kg)", readonly=True)
-    waste_saved_kg = fields.Float("Déchets évités (kg)", readonly=True)
-    qr_url = fields.Char("Adresse du QR code", readonly=True)
+    co2_saved_kg = fields.Float(
+        "CO₂ économisé (kg)", compute="_compute_impact", store=True)
+    waste_saved_kg = fields.Float(
+        "Déchets évités (kg)", compute="_compute_impact", store=True)
+    qr_url = fields.Char("Adresse du QR code", compute="_compute_qr_url")
 
     _token_uniq = models.Constraint("unique(token)", "Jeton déjà utilisé")
+
+    @api.depends("category_id", "state",
+                 "category_id.co2_saved_kg", "category_id.waste_saved_kg")
+    def _compute_impact(self):
+        for passport in self:
+            saved = passport.state in SAVED_STATES
+            passport.co2_saved_kg = passport.category_id.co2_saved_kg if saved else 0.0
+            passport.waste_saved_kg = passport.category_id.waste_saved_kg if saved else 0.0
+
+    @api.depends("token")
+    def _compute_qr_url(self):
+        # Pas stocké : l'adresse du site (web.base.url) peut changer, par exemple pour le scan
+        # depuis un téléphone (tâche 21).
+        base_url = self.get_base_url()
+        for passport in self:
+            public_url = f"{base_url}/passport/{passport.token}"
+            passport.qr_url = (
+                "/report/barcode/?barcode_type=QR&width=200&height=200&value="
+                + quote(public_url, safe=""))
+
+    @api.model
+    def _category_for_product(self, product):
+        """La catégorie d'appareil porte le même nom que la catégorie du produit."""
+        return self.env["revive.device.category"].search(
+            [("name", "=", product.categ_id.name)], limit=1)
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        passports = super().create(vals_list)
+        for passport in passports.filtered(lambda p: not p.category_id):
+            passport.category_id = self._category_for_product(passport.product_id)
+        for passport in passports:
+            passport.lot_id.x_passport_id = passport
+        return passports
+
+    def _add_event(self, event_type, description, parts=None, partner=None):
+        events = self.env["revive.passport.event"]
+        for passport in self:
+            events |= events.create({
+                "passport_id": passport.id,
+                "event_type": event_type,
+                "description": description,
+                "part_ids": [(6, 0, parts.ids)] if parts else [],
+                "partner_id": partner.id if partner else False,
+            })
+        return events
+
+    # ------------------------------------------------------------------
+    # Méthodes appelées par n8n (workflow 2) : elles renvoient des types simples.
+    # ------------------------------------------------------------------
+
+    def get_passport_data(self):
+        self.ensure_one()
+        buyback = self.event_ids.filtered(lambda e: e.event_type == "buyback")[-1:]
+        return {
+            "serial": self.name,
+            "model": self.product_id.name or False,
+            "category": self.category_id.name or False,
+            "grade": self.grade or False,
+            "battery": self.battery_health,
+            "co2_saved_kg": self.co2_saved_kg,
+            "waste_saved_kg": self.waste_saved_kg,
+            "events": [{
+                "date": fields.Datetime.to_string(event.date),
+                "type": event.event_type,
+                "description": event.description or "",
+                "parts": event.part_ids.mapped("name"),
+            } for event in self.event_ids],
+            "public_url": f"/passport/{self.token}",
+            "qr_url": self.qr_url,
+            # Seulement pour créditer les points : jamais sur la page publique.
+            "seller_partner_id": buyback.partner_id.id or False,
+        }
+
+    def mark_for_sale(self, product_tmpl_id):
+        template = self.env["product.template"].browse(int(product_tmpl_id)).exists()
+        for passport in self:
+            passport.state = "for_sale"
+            passport._add_event(
+                "resale", f"Remis en vente : {template.name or 'produit reconditionné'}")
+        return True
+
+    def mark_as_donor(self):
+        for passport in self:
+            passport.state = "donor"
+            passport._add_event(
+                "donor", "Appareil irréparable : ses pièces servent à réparer d'autres appareils")
+        return True

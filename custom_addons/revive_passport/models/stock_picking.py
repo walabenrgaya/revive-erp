@@ -1,0 +1,29 @@
+from odoo import models
+
+
+class StockPicking(models.Model):
+    _inherit = "stock.picking"
+
+    def _action_done(self):
+        res = super()._action_done()
+        # Rachat : réception d'un bon d'achat contenant un appareil avec numéro de série
+        for picking in self.filtered(
+                lambda p: p.purchase_id and p.picking_type_code == "incoming"):
+            seller = picking.purchase_id.partner_id
+            for line in picking.move_line_ids.filtered(
+                    lambda ml: ml.lot_id and ml.product_id.tracking == "serial"):
+                passport = line.lot_id.sudo().x_passport_id
+                if not passport:
+                    continue
+                passport._add_event(
+                    "buyback",
+                    f"Appareil racheté par ReVive (bon {picking.purchase_id.name})",
+                    partner=seller)
+                self.env["repair.order"].sudo().create({
+                    "product_id": line.product_id.id,
+                    "lot_id": line.lot_id.id,
+                    "product_qty": 1,
+                    "x_intervention_type": "refurbish",
+                    "internal_notes": f"Reconditionnement après le rachat {picking.purchase_id.name}",
+                })
+        return res
