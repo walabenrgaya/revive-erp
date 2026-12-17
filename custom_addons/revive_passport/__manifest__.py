@@ -3,7 +3,7 @@
     "version": "19.0.1.0.0",
     "summary": "Passeport produit des appareils réparés et reconditionnés",
     "author": "Groupe 5 - ISG Sousse",
-    "depends": ["revive_base", "website"],
+    "depends": ["revive_base", "website", "repair", "purchase_stock"],
     "data": [
         "security/security.xml",
         "security/ir.model.access.csv",
