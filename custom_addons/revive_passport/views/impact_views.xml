@@ -37,9 +37,6 @@
             <search string="Impact">
                 <field name="product_id"/>
                 <field name="category_id"/>
-                <filter name="saved" string="Appareils sauvés"
-                        domain="[('state', 'in', ('for_sale', 'sold', 'returned'))]"/>
-                <separator/>
                 <filter name="saved_date" string="Date de sauvetage" date="saved_date"/>
                 <separator/>
                 <filter name="group_category" string="Catégorie" context="{'group_by': 'category_id'}"/>
@@ -58,7 +55,9 @@
             (0, 0, {'view_mode': 'graph', 'view_id': ref('view_passport_impact_graph')}),
             (0, 0, {'view_mode': 'list'})]"/>
         <field name="search_view_id" ref="view_passport_impact_search"/>
-        <field name="context">{'search_default_saved': 1}</field>
+        <!-- Toujours les seuls appareils sauvés, même si on retire un filtre -->
+        <field name="domain">[('state', 'in', ('for_sale', 'sold', 'returned'))]</field>
+        <field name="context">{}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">Aucun appareil sauvé pour l'instant</p>
             <p>Un appareil compte dès qu'il est remis en vente, vendu ou réparé et rendu à son propriétaire.</p>
