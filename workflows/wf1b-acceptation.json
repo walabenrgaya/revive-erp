@@ -1,0 +1,686 @@
+{
+  "name": "WF1b - Acceptation",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "revive-accept",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "c2aab1af-b715-45c5-b0b1-0903b0cfc899",
+      "name": "Webhook",
+      "webhookId": "70750d74-70da-4389-b04b-aab2ccf2d4a2"
+    },
+    {
+      "parameters": {
+        "authentication": "odooApi",
+        "resource": "custom",
+        "customResource": {
+          "__rl": true,
+          "value": "crm.lead",
+          "mode": "id"
+        },
+        "limit": 10,
+        "options": {
+          "fieldsList": "name,partner_id,x_accept_token"
+        },
+        "filters": {
+          "filter": [
+            {
+              "fieldName": "id",
+              "value": "={{ Number($json.query.lead) || 0 }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.odoo",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "f5877051-8336-4c1d-ac5d-81990ec6bd2b",
+      "name": "Lire opportunité",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "odooApi": {
+          "id": "gCBTDJLi6LMC0jaA",
+          "name": "Odoo account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "fe1681ed-48ac-46e5-874e-506625afcddd",
+              "leftValue": "={{ String($('Webhook').first().json.query.token || '') }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "6c410ef1-22aa-4f47-a2cb-11c729608b4e",
+              "leftValue": "={{ String($('Webhook').first().json.query.token || '') }}",
+              "rightValue": "={{ String($json.x_accept_token || '') }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "3954f9ba-1f59-4e40-86ba-df9f32fd4f98",
+      "name": "Jeton valide ?"
+    },
+    {
+      "parameters": {
+        "authentication": "odooApi",
+        "resource": "custom",
+        "customResource": {
+          "__rl": true,
+          "value": "sale.order",
+          "mode": "id"
+        },
+        "limit": 10,
+        "options": {
+          "fieldsList": "name,create_date"
+        },
+        "filters": {
+          "filter": [
+            {
+              "fieldName": "opportunity_id",
+              "value": "={{ $('Lire opportunité').first().json.id }}"
+            },
+            {
+              "fieldName": "state",
+              "operator": "in",
+              "value": "draft,sent"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.odoo",
+      "typeVersion": 2,
+      "position": [
+        672,
+        0
+      ],
+      "id": "80518bc6-1685-481b-a8dc-41ea96947cfc",
+      "name": "Lire devis",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "odooApi": {
+          "id": "gCBTDJLi6LMC0jaA",
+          "name": "Odoo account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "authentication": "odooApi",
+        "resource": "custom",
+        "customResource": {
+          "__rl": true,
+          "value": "purchase.order",
+          "mode": "id"
+        },
+        "limit": 10,
+        "options": {
+          "fieldsList": "name,create_date"
+        },
+        "filters": {
+          "filter": [
+            {
+              "fieldName": "origin",
+              "value": "=Opportunité {{ $('Lire opportunité').first().json.id }}"
+            },
+            {
+              "fieldName": "partner_id",
+              "value": "={{ $('Lire opportunité').first().json.partner_id ? $('Lire opportunité').first().json.partner_id[0] : 0 }}"
+            },
+            {
+              "fieldName": "state",
+              "operator": "in",
+              "value": "draft,sent"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.odoo",
+      "typeVersion": 2,
+      "position": [
+        896,
+        0
+      ],
+      "id": "741b92a8-80db-4ebc-83d1-cf51d1842b2c",
+      "name": "Lire offre de rachat",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "odooApi": {
+          "id": "gCBTDJLi6LMC0jaA",
+          "name": "Odoo account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Le dernier document proposé au client : devis ou offre de rachat\nconst lire = (noeud, modele, methode) => $(noeud).all()\n  .filter((i) => i.json.id)\n  .map((i) => ({ id: i.json.id, nom: i.json.name, date: i.json.create_date, modele, methode }));\nconst documents = [\n  ...lire('Lire devis', 'sale.order', 'action_confirm'),\n  ...lire('Lire offre de rachat', 'purchase.order', 'button_confirm'),\n].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);\n\nif (documents.length === 0) throw new Error('Aucun document à confirmer pour cette opportunité');\nreturn [{ json: documents[0] }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        0
+      ],
+      "id": "4d6d92f4-a946-461d-b9c9-1972a4cea06b",
+      "name": "Choisir document",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://odoo:8069/json/2/{{ $json.modele }}/{{ $json.methode }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "odooApiKeyApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Odoo-Database",
+              "value": "db_projet"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ ids: [$json.id] }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1344,
+        0
+      ],
+      "id": "13f2c265-959f-4073-a684-6ce50d9e63d8",
+      "name": "Confirmer document",
+      "credentials": {
+        "odooApiKeyApi": {
+          "id": "P8GUDx9gewxciWkk",
+          "name": "Odoo (API Key) account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "authentication": "odooApi",
+        "resource": "custom",
+        "customResource": {
+          "__rl": true,
+          "value": "crm.stage",
+          "mode": "id"
+        },
+        "limit": 10,
+        "options": {
+          "fieldsList": "name"
+        },
+        "filters": {
+          "filter": [
+            {
+              "fieldName": "name",
+              "value": "Accepté"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.odoo",
+      "typeVersion": 2,
+      "position": [
+        1568,
+        0
+      ],
+      "id": "3cf636d6-d5c0-4e2d-b6e2-8c7bd418bc66",
+      "name": "Chercher étape Accepté",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "odooApi": {
+          "id": "gCBTDJLi6LMC0jaA",
+          "name": "Odoo account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const etape = $input.first().json;\nif (!etape.id) throw new Error('Étape « Accepté » introuvable');\n// Jeton vidé : le lien ne sert qu'une fois\nreturn [{ json: { stage_id: etape.id, x_accept_token: false } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1792,
+        0
+      ],
+      "id": "0e602dff-d451-486d-a797-db6545b298ee",
+      "name": "Préparer opportunité",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "authentication": "odooApi",
+        "resource": "custom",
+        "operation": "update",
+        "customResource": {
+          "__rl": true,
+          "value": "crm.lead",
+          "mode": "id"
+        },
+        "recordId": {
+          "__rl": true,
+          "value": "={{ $('Lire opportunité').first().json.id }}",
+          "mode": "id"
+        },
+        "fieldsToSend": {
+          "mappingMode": "autoMapInputData",
+          "value": null,
+          "matchingColumns": [],
+          "schema": []
+        }
+      },
+      "type": "n8n-nodes-base.odoo",
+      "typeVersion": 2,
+      "position": [
+        2016,
+        0
+      ],
+      "id": "ce20dd86-b726-4281-a93d-ec7af68d5d76",
+      "name": "Mettre à jour opportunité",
+      "credentials": {
+        "odooApi": {
+          "id": "gCBTDJLi6LMC0jaA",
+          "name": "Odoo account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "<!DOCTYPE html>\n<html lang=\"fr\">\n<head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>ReVive</title></head>\n<body style=\"font-family:Arial,sans-serif;background:#f4f6f5;margin:0;padding:48px 16px;text-align:center;color:#222\">\n  <div style=\"max-width:480px;margin:auto;background:#fff;border-radius:12px;padding:32px\">\n    <h2 style=\"color:#1b7f5c;margin-top:0\">ReVive</h2>\n    <h1 style=\"font-size:24px;color:#1b7f5c\">Merci, votre demande est confirmée</h1>\n    <p style=\"line-height:1.5\">L'atelier ReVive vous contactera bientôt pour la suite.</p>\n  </div>\n</body>\n</html>",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2240,
+        0
+      ],
+      "id": "6f7add60-afda-40e7-b3ff-4568d28b72aa",
+      "name": "Page merci"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "<!DOCTYPE html>\n<html lang=\"fr\">\n<head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>ReVive</title></head>\n<body style=\"font-family:Arial,sans-serif;background:#f4f6f5;margin:0;padding:48px 16px;text-align:center;color:#222\">\n  <div style=\"max-width:480px;margin:auto;background:#fff;border-radius:12px;padding:32px\">\n    <h2 style=\"color:#1b7f5c;margin-top:0\">ReVive</h2>\n    <h1 style=\"font-size:24px;color:#b3261e\">Lien invalide</h1>\n    <p style=\"line-height:1.5\">Ce lien est incorrect ou a déjà été utilisé.</p>\n  </div>\n</body>\n</html>",
+        "options": {
+          "responseCode": 403,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        672,
+        224
+      ],
+      "id": "197f3f34-65b4-43d0-ab00-4f12914f0f52",
+      "name": "Page lien invalide"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{\n  json: {\n    model: 'crm.lead',\n    res_id: $('Lire opportunité').first().json.id,\n    message_type: 'comment',\n    is_internal: true,\n    body: \"<p><strong>Le client a cliqué sur « J'accepte », mais la confirmation automatique a échoué.</strong> Confirmez le document à la main et contactez le client.</p>\",\n  },\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1792,
+        448
+      ],
+      "id": "57c47c3e-99e3-474e-ab8f-e3a9b69451b5",
+      "name": "Préparer note",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "authentication": "odooApi",
+        "resource": "custom",
+        "operation": "create",
+        "customResource": {
+          "__rl": true,
+          "value": "mail.message",
+          "mode": "id"
+        },
+        "fieldsToSend": {
+          "mappingMode": "autoMapInputData",
+          "value": null,
+          "matchingColumns": [],
+          "schema": []
+        }
+      },
+      "type": "n8n-nodes-base.odoo",
+      "typeVersion": 2,
+      "position": [
+        2016,
+        448
+      ],
+      "id": "ba8f4e80-9680-4915-85cc-ab7bd7579950",
+      "name": "Ajouter note",
+      "credentials": {
+        "odooApi": {
+          "id": "gCBTDJLi6LMC0jaA",
+          "name": "Odoo account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "<!DOCTYPE html>\n<html lang=\"fr\">\n<head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>ReVive</title></head>\n<body style=\"font-family:Arial,sans-serif;background:#f4f6f5;margin:0;padding:48px 16px;text-align:center;color:#222\">\n  <div style=\"max-width:480px;margin:auto;background:#fff;border-radius:12px;padding:32px\">\n    <h2 style=\"color:#1b7f5c;margin-top:0\">ReVive</h2>\n    <h1 style=\"font-size:24px;color:#b3261e\">Une erreur est survenue</h1>\n    <p style=\"line-height:1.5\">Votre réponse n'a pas pu être enregistrée. L'atelier ReVive va vous contacter.</p>\n  </div>\n</body>\n</html>",
+        "options": {
+          "responseCode": 500,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2240,
+        448
+      ],
+      "id": "7ee4d4ab-5831-4fa7-9da3-2a8792c42cb1",
+      "name": "Page erreur"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Lire opportunité",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lire opportunité": {
+      "main": [
+        [
+          {
+            "node": "Jeton valide ?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Page erreur",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Jeton valide ?": {
+      "main": [
+        [
+          {
+            "node": "Lire devis",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Page lien invalide",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lire devis": {
+      "main": [
+        [
+          {
+            "node": "Lire offre de rachat",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Préparer note",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lire offre de rachat": {
+      "main": [
+        [
+          {
+            "node": "Choisir document",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Préparer note",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Choisir document": {
+      "main": [
+        [
+          {
+            "node": "Confirmer document",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Préparer note",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confirmer document": {
+      "main": [
+        [
+          {
+            "node": "Chercher étape Accepté",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Préparer note",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chercher étape Accepté": {
+      "main": [
+        [
+          {
+            "node": "Préparer opportunité",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Préparer note",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Préparer opportunité": {
+      "main": [
+        [
+          {
+            "node": "Mettre à jour opportunité",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Préparer note",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mettre à jour opportunité": {
+      "main": [
+        [
+          {
+            "node": "Page merci",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Préparer note",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Préparer note": {
+      "main": [
+        [
+          {
+            "node": "Ajouter note",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Page erreur",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ajouter note": {
+      "main": [
+        [
+          {
+            "node": "Page erreur",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Page erreur",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "tags": []
+}

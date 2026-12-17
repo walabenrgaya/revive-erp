@@ -315,7 +315,7 @@
           },
           "conditions": [
             {
-              "id": "b8f77b51-a4df-48aa-a1db-01624d99d5b4",
+              "id": "10c80410-f494-4f70-b221-68b426e4d460",
               "leftValue": "={{ $('Agent IA diagnostic').first().json.output.pieces.length }}",
               "rightValue": 0,
               "operator": {
@@ -334,7 +334,7 @@
         1568,
         0
       ],
-      "id": "19f600ef-94c9-4e0f-ae70-8cb5393dad2f",
+      "id": "e3875f33-bd0f-4bc2-96ca-db2b01d62150",
       "name": "Aucune pièce trouvée ?"
     },
     {
@@ -367,7 +367,7 @@
         1792,
         0
       ],
-      "id": "622c242f-b863-4cee-a90a-968089b1f270",
+      "id": "a5fb4a3f-8fa8-4049-b759-5c9df81d47aa",
       "name": "Chercher client",
       "credentials": {
         "odooApi": {
@@ -390,7 +390,7 @@
           },
           "conditions": [
             {
-              "id": "1f62ced5-5128-4523-9ac9-2ae201bc5a71",
+              "id": "355c0f59-d423-4e59-98a9-b761efa6e711",
               "leftValue": "={{ $json.id }}",
               "rightValue": "",
               "operator": {
@@ -410,7 +410,7 @@
         2016,
         0
       ],
-      "id": "83ee86e9-d1ed-4c26-9a6d-ab89f131063a",
+      "id": "b05b5495-b94e-4b23-b097-60aea048649e",
       "name": "Client connu ?"
     },
     {
@@ -471,7 +471,7 @@
         2240,
         224
       ],
-      "id": "b9b6dc35-8e47-49dc-a33d-127c2cb22ced",
+      "id": "75d4664c-2f4a-4dc1-8017-5aeb72cb2438",
       "name": "Créer client",
       "credentials": {
         "odooApi": {
@@ -511,7 +511,7 @@
         2464,
         0
       ],
-      "id": "6868e982-714f-4f15-b53f-612e1fe5d0f8",
+      "id": "3f5b1474-55d1-480f-b1dc-f92af97bb59e",
       "name": "Lire pièces",
       "credentials": {
         "odooApi": {
@@ -552,7 +552,7 @@
         2688,
         0
       ],
-      "id": "ce517b0d-a3ca-4bae-924b-c61b58724028",
+      "id": "ed4a30dc-4007-4189-aadf-9fadb3451e61",
       "name": "Lire modèle",
       "credentials": {
         "odooApi": {
@@ -594,7 +594,7 @@
         2912,
         0
       ],
-      "id": "ccc2ac1c-ca3a-46cc-a283-c23ffe3fe46f",
+      "id": "39365a75-a237-4d0b-8ef0-7d82559284c8",
       "name": "Lire main-d'œuvre",
       "credentials": {
         "odooApi": {
@@ -618,7 +618,7 @@
         3136,
         0
       ],
-      "id": "87293d8c-12c0-40ea-998c-00b94a3a88a3",
+      "id": "eddb06ed-b263-4508-85b4-40460c719740",
       "name": "Calculer coût et ratio",
       "onError": "continueErrorOutput"
     },
@@ -633,7 +633,7 @@
           },
           "conditions": [
             {
-              "id": "b3c9d4f7-f3a3-4798-9373-87501fd55ec7",
+              "id": "9f6d7cea-afbb-4126-a0ab-4e01dc2e7cf3",
               "leftValue": "={{ $json.decision }}",
               "rightValue": "reparation",
               "operator": {
@@ -652,7 +652,7 @@
         3360,
         0
       ],
-      "id": "49d18caa-edab-43b0-820a-2aa071b5411a",
+      "id": "da9c101f-9d4a-4d37-a85b-e2882ed6da43",
       "name": "Ratio < 0.5 ?"
     },
     {
@@ -667,7 +667,7 @@
         3584,
         -224
       ],
-      "id": "722b21d4-18f2-416a-840c-8becf995df01",
+      "id": "db5e30d4-9b4b-41ed-8509-a308a9142ef4",
       "name": "Préparer devis",
       "onError": "continueErrorOutput"
     },
@@ -694,7 +694,7 @@
         3808,
         -224
       ],
-      "id": "ca44c12b-d69c-480b-ab94-fe4532f55c5f",
+      "id": "8dcacc71-9ac0-40ab-9e79-de8386459835",
       "name": "Créer devis",
       "credentials": {
         "odooApi": {
@@ -716,7 +716,7 @@
         4032,
         -224
       ],
-      "id": "bf18dfb4-ccd3-4f30-ae2b-f4d0e1b0980d",
+      "id": "2972da4a-ae8e-47f5-af84-f2935b1878a2",
       "name": "Préparer réparation",
       "onError": "continueErrorOutput"
     },
@@ -743,7 +743,7 @@
         4256,
         -224
       ],
-      "id": "7e09886a-a3fc-4b92-84ce-cbe64dc2f29f",
+      "id": "5ec86bc0-c8e3-4960-acfc-9a495636e3d6",
       "name": "Créer ordre de réparation",
       "credentials": {
         "odooApi": {
@@ -764,7 +764,7 @@
           },
           "conditions": [
             {
-              "id": "aba2bab1-42ba-40d5-be87-1f9e89d6ba10",
+              "id": "23f34c49-07f5-4662-9694-80ccefd13096",
               "leftValue": "={{ $('Calculer coût et ratio').first().json.pieces_manquantes }}",
               "rightValue": 0,
               "operator": {
@@ -783,7 +783,7 @@
         4480,
         -224
       ],
-      "id": "0676cffe-a136-4fec-a4ff-63d93677336a",
+      "id": "59d68c1e-fa9f-4eba-9616-99dce052062c",
       "name": "Pièce en rupture ?"
     },
     {
@@ -816,7 +816,7 @@
         4704,
         -448
       ],
-      "id": "ba004485-bcf1-4eaf-81cc-073671ed7ae7",
+      "id": "34c76127-bd49-4efb-afcc-d83fab613d43",
       "name": "Chercher fournisseur",
       "credentials": {
         "odooApi": {
@@ -840,7 +840,7 @@
         4928,
         -448
       ],
-      "id": "b13b01bb-3c6e-4031-b271-a65a09678f7e",
+      "id": "3be399cd-ee10-4223-9784-bda29b5c1e8e",
       "name": "Préparer commande pièces",
       "onError": "continueErrorOutput"
     },
@@ -867,7 +867,7 @@
         5152,
         -448
       ],
-      "id": "d68586c7-b0a1-484f-a215-d06b7c546469",
+      "id": "72107e83-9314-4c7c-bda6-9184aa369ee7",
       "name": "Créer commande fournisseur",
       "credentials": {
         "odooApi": {
@@ -889,7 +889,7 @@
         3808,
         224
       ],
-      "id": "4493c13d-60db-422a-83ae-b4fddcfc4c53",
+      "id": "7061f293-2490-4129-a023-35df33ba4d4f",
       "name": "Calculer prix de rachat",
       "onError": "continueErrorOutput"
     },
@@ -916,7 +916,7 @@
         4032,
         224
       ],
-      "id": "d42c16b3-9d5a-4b75-b585-8f28b5bf6316",
+      "id": "75372572-904c-4f1e-8799-5efe69ec021e",
       "name": "Créer offre de rachat",
       "credentials": {
         "odooApi": {
@@ -956,7 +956,7 @@
         5376,
         0
       ],
-      "id": "a6f6bfcc-bbad-46e4-bb13-52334a52b83e",
+      "id": "d6a8277e-b028-4014-8de8-2879b294c05b",
       "name": "Lire document",
       "credentials": {
         "odooApi": {
@@ -997,7 +997,7 @@
         5600,
         0
       ],
-      "id": "711e4e37-6af4-44cf-ad57-dd8335987050",
+      "id": "0218fcec-4266-47e5-801d-88c4923ba51e",
       "name": "Chercher étape devis",
       "credentials": {
         "odooApi": {
@@ -1021,7 +1021,7 @@
         5824,
         0
       ],
-      "id": "2a0df2a1-1a59-437e-9335-5f8f21a8706e",
+      "id": "98d88c8a-5d16-43d6-93dd-7bff6982634a",
       "name": "Générer jeton",
       "onError": "continueErrorOutput"
     },
@@ -1029,7 +1029,7 @@
       "parameters": {
         "mode": "runOnceForAllItems",
         "language": "javaScript",
-        "jsCode": "const d = $('Calculer coût et ratio').first().json;\nconst etape = $('Chercher étape devis').first().json;\nif (!etape.id) throw new Error('Étape « Devis envoyé » introuvable');\nreturn [{\n  json: {\n    x_accept_token: $input.first().json.jeton,\n    x_ai_diagnosis: JSON.stringify($('Agent IA diagnostic').first().json.output),\n    expected_revenue: $('Lire document').first().json.amount_total,\n    partner_id: d.client.id,\n    stage_id: etape.id,\n  },\n}];"
+        "jsCode": "const d = $('Calculer coût et ratio').first().json;\nconst etape = $('Chercher étape devis').first().json;\nif (!etape.id) throw new Error('Étape « Devis envoyé » introuvable');\nreturn [{\n  json: {\n    x_accept_token: $input.first().json.jeton,\n    x_ai_diagnosis: JSON.stringify($('Agent IA diagnostic').first().json.output),\n    // Un rachat est une dépense, pas un revenu\n    expected_revenue: d.decision === 'rachat' ? 0 : $('Lire document').first().json.amount_total,\n    partner_id: d.client.id,\n    stage_id: etape.id,\n  },\n}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1037,7 +1037,7 @@
         6048,
         0
       ],
-      "id": "82478c2b-af98-4c06-a92e-f63ad3d489a5",
+      "id": "4a5a892a-6d2c-44e4-8cf5-c9b332d5e27f",
       "name": "Préparer opportunité",
       "onError": "continueErrorOutput"
     },
@@ -1069,7 +1069,7 @@
         6272,
         0
       ],
-      "id": "0ce7397c-0eaf-49e4-8fd6-6f87d6dfd7f7",
+      "id": "e8b408f7-d49a-4375-a358-2947818dea8f",
       "name": "Mettre à jour opportunité",
       "credentials": {
         "odooApi": {
@@ -1090,7 +1090,7 @@
         6496,
         0
       ],
-      "id": "b6fbf639-1fbe-43e9-a0ce-949aa907bbbf",
+      "id": "33851fb4-2b2c-49e3-a170-6e37b2706f64",
       "name": "Rédiger e-mail",
       "onError": "continueRegularOutput",
       "retryOnFail": true,
@@ -1109,7 +1109,7 @@
         6944,
         0
       ],
-      "id": "430ba95e-bf65-4fd5-ab4a-134b96ba50de",
+      "id": "36f34640-25e6-49b1-a7b5-587aa3d4246f",
       "name": "Mettre en page e-mail",
       "onError": "continueErrorOutput"
     },
@@ -1130,12 +1130,61 @@
         7168,
         0
       ],
-      "id": "9c3dff75-c6fb-4183-9e91-92fde445803b",
+      "id": "ee1a422f-ba6c-4b82-8ff3-55d95993b735",
       "name": "Envoyer e-mail",
       "credentials": {
         "smtp": {
           "id": "UGQqUq81VCUtUxar",
           "name": "SMTP account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const d = $('Calculer coût et ratio').first().json;\nconst doc = $('Lire document').first().json;\nconst document = d.decision === 'rachat' ? \"l'offre de rachat\" : \"le devis et l'ordre de réparation\";\nreturn [{\n  json: {\n    model: 'crm.lead',\n    res_id: d.lead_id,\n    message_type: 'comment',\n    is_internal: true,\n    body: `<p><strong>E-mail non envoyé au client.</strong> Dans Odoo, ${document} existent déjà (référence ${doc.name}). Contactez le client pour lui transmettre la proposition.</p>`\n      .replace(\"l'offre de rachat existent\", \"l'offre de rachat existe\"),\n  },\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        7392,
+        224
+      ],
+      "id": "674bd968-d74d-405c-a52b-76f339aaee21",
+      "name": "Préparer note",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "authentication": "odooApi",
+        "resource": "custom",
+        "operation": "create",
+        "customResource": {
+          "__rl": true,
+          "value": "mail.message",
+          "mode": "id"
+        },
+        "fieldsToSend": {
+          "mappingMode": "autoMapInputData",
+          "value": null,
+          "matchingColumns": [],
+          "schema": []
+        }
+      },
+      "type": "n8n-nodes-base.odoo",
+      "typeVersion": 2,
+      "position": [
+        7616,
+        224
+      ],
+      "id": "629f6643-4b3c-493e-a1fd-2e1714e3ca45",
+      "name": "Ajouter note",
+      "credentials": {
+        "odooApi": {
+          "id": "gCBTDJLi6LMC0jaA",
+          "name": "Odoo account"
         }
       },
       "onError": "continueErrorOutput"
@@ -1747,6 +1796,42 @@
         ],
         [
           {
+            "node": "Préparer note",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Préparer note": {
+      "main": [
+        [
+          {
+            "node": "Ajouter note",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Chercher étape manuelle",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ajouter note": {
+      "main": [
+        [
+          {
+            "node": "Chercher étape manuelle",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
             "node": "Chercher étape manuelle",
             "type": "main",
             "index": 0
@@ -1759,7 +1844,7 @@
         [],
         [
           {
-            "node": "Chercher étape manuelle",
+            "node": "Préparer note",
             "type": "main",
             "index": 0
           }
