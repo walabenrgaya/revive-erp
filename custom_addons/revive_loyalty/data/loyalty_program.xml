@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="program_points_revive" model="loyalty.program">
+        <field name="name">Points ReVive</field>
+        <field name="program_type">loyalty</field>
+        <field name="trigger">auto</field>
+        <field name="applies_on">both</field>
+        <field name="portal_visible" eval="True"/>
+        <field name="portal_point_name">Points ReVive</field>
+        <field name="rule_ids" eval="[(0, 0, {
+            'reward_point_amount': 0.1,
+            'reward_point_mode': 'money',
+            'minimum_qty': 0,
+        })]"/>
+        <field name="reward_ids" eval="[(0, 0, {
+            'reward_type': 'discount',
+            'discount': 10,
+            'discount_mode': 'per_order',
+            'discount_applicability': 'order',
+            'required_points': 100,
+        })]"/>
+    </record>
+</odoo>
