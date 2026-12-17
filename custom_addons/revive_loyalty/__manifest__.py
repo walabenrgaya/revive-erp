@@ -5,10 +5,13 @@
     "category": "Sales",
     "author": "Groupe 5 - ISG Sousse",
     "depends": ["revive_base", "revive_passport", "website_sale_loyalty", "portal"],
-    "data": [
+    "data":[
         "security/ir.model.access.csv",
+        "security/loyalty_security.xml",
         "data/loyalty_program.xml",
+        "data/loyalty_params.xml",
         "views/loyalty_views.xml",
+        "views/portal_templates.xml",
     ],
     "license": "LGPL-3",
     "installable": True,

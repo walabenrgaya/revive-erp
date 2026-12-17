@@ -93,3 +93,13 @@ class ReviveLoyaltyAccount(models.Model):
             "balance": account.card_id.points,
             "tier": account.tier,
         }
+
+    @api.model
+    def credit_for_origin(self, partner_id, origin, ref=False, passport_id=False):
+        """Crédite le nombre de points configuré pour cette origine
+        (repair / buyback / recycling) dans Paramètres système."""
+        if origin not in ("repair", "buyback", "recycling"):
+            raise UserError("Origine non autorisée : %s" % origin)
+        key = "revive_loyalty.points_%s" % origin
+        points = int(self.env["ir.config_parameter"].sudo().get_param(key, 0))
+        return self.credit_points(partner_id, points, origin, ref, passport_id)
