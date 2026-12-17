@@ -2,3 +2,4 @@ from . import device_category
 from . import passport
 from . import passport_event
 from . import stock_lot
+from . import repair_order

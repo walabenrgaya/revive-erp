@@ -4,7 +4,7 @@
     "summary": "Passeport produit des appareils réparés et reconditionnés",
     "author": "Groupe 5 - ISG Sousse",
     "depends": ["revive_base", "website"],
-        "data": [
+    "data": [
         "security/security.xml",
         "security/ir.model.access.csv",
         "data/device_categories.xml",
