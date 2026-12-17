@@ -1,4 +1,4 @@
-from odoo import fields, models
+from odoo import api, fields, models
 
 
 class StockLot(models.Model):
@@ -6,6 +6,18 @@ class StockLot(models.Model):
 
     x_passport_id = fields.Many2one(
         "revive.passport", string="Passeport", copy=False, index=True)
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        lots = super().create(vals_list)
+        # Un passeport par numéro de série d'appareil (les pièces n'en ont pas).
+        # sudo : la réception peut être validée par un utilisateur du stock
+        # qui n'est pas dans les groupes ReVive.
+        devices = lots.filtered(lambda lot: lot.product_id.tracking == "serial")
+        if devices:
+            self.env["revive.passport"].sudo().create(
+                [{"lot_id": lot.id} for lot in devices])
+        return lots
 
     def action_open_passport(self):
         """Bouton intelligent « Passeport » de la fiche numéro de série."""

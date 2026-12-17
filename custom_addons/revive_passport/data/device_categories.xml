@@ -1,22 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Les facteurs CO₂ et déchets (ADEME) sont à 0 et seront remplis à la tâche 18. -->
+    <!--
+        CO₂ économisé = émissions de fabrication d'un appareil neuf évité
+        (outil Impact CO₂ de l'ADEME, données Base Empreinte, étude ADEME / Arcep mise à jour 2025).
+        Déchets évités = masse moyenne de l'appareil (estimation de l'équipe, l'ADEME ne la donne pas).
+        Le nom de chaque catégorie est le même que celui de la catégorie de produit Odoo :
+        c'est ce lien qui range un appareil dans sa catégorie.
+    -->
     <record id="category_smartphone" model="revive.device.category">
         <field name="name">Smartphone</field>
-        <field name="co2_saved_kg">0.0</field>
-        <field name="waste_saved_kg">0.0</field>
-        <field name="source">À compléter (Base Empreinte, ADEME)</field>
+        <field name="co2_saved_kg">55.4</field>
+        <field name="waste_saved_kg">0.2</field>
+        <field name="source">ADEME, Impact CO₂ (Base Empreinte, étude ADEME / Arcep 2025) : fabrication d'un smartphone 55,4 kg CO₂e. Masse moyenne estimée : 0,2 kg.</field>
     </record>
     <record id="category_laptop" model="revive.device.category">
         <field name="name">Ordinateur portable</field>
-        <field name="co2_saved_kg">0.0</field>
-        <field name="waste_saved_kg">0.0</field>
-        <field name="source">À compléter (Base Empreinte, ADEME)</field>
+        <field name="co2_saved_kg">151.0</field>
+        <field name="waste_saved_kg">2.0</field>
+        <field name="source">ADEME, Impact CO₂ (Base Empreinte, étude ADEME / Arcep 2025) : fabrication d'un ordinateur portable 151 kg CO₂e. Masse moyenne estimée : 2 kg.</field>
     </record>
     <record id="category_tablet" model="revive.device.category">
         <field name="name">Tablette</field>
-        <field name="co2_saved_kg">0.0</field>
-        <field name="waste_saved_kg">0.0</field>
-        <field name="source">À compléter (Base Empreinte, ADEME)</field>
+        <field name="co2_saved_kg">58.9</field>
+        <field name="waste_saved_kg">0.5</field>
+        <field name="source">ADEME, Impact CO₂ (Base Empreinte, étude ADEME / Arcep 2025) : fabrication d'une tablette 58,9 kg CO₂e. Masse moyenne estimée : 0,5 kg.</field>
     </record>
+
+    <!-- Les appareils de ces catégories sont suivis par numéro de série -->
+    <function model="revive.device.category" name="_set_serial_tracking"/>
 </odoo>
