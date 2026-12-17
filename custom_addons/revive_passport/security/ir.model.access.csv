@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_category_technician,revive.device.category technicien,model_revive_device_category,group_revive_technician,1,0,0,0
+access_category_manager,revive.device.category gestionnaire,model_revive_device_category,group_revive_manager,1,1,1,1
+access_passport_technician,revive.passport technicien,model_revive_passport,group_revive_technician,1,1,1,0
+access_passport_manager,revive.passport gestionnaire,model_revive_passport,group_revive_manager,1,1,1,1
+access_event_technician,revive.passport.event technicien,model_revive_passport_event,group_revive_technician,1,1,1,0
+access_event_manager,revive.passport.event gestionnaire,model_revive_passport_event,group_revive_manager,1,1,1,1

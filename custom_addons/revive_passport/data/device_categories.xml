@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Les facteurs CO₂ et déchets (ADEME) sont à 0 et seront remplis à la tâche 18. -->
+    <record id="category_smartphone" model="revive.device.category">
+        <field name="name">Smartphone</field>
+        <field name="co2_saved_kg">0.0</field>
+        <field name="waste_saved_kg">0.0</field>
+        <field name="source">À compléter (Base Empreinte, ADEME)</field>
+    </record>
+    <record id="category_laptop" model="revive.device.category">
+        <field name="name">Ordinateur portable</field>
+        <field name="co2_saved_kg">0.0</field>
+        <field name="waste_saved_kg">0.0</field>
+        <field name="source">À compléter (Base Empreinte, ADEME)</field>
+    </record>
+    <record id="category_tablet" model="revive.device.category">
+        <field name="name">Tablette</field>
+        <field name="co2_saved_kg">0.0</field>
+        <field name="waste_saved_kg">0.0</field>
+        <field name="source">À compléter (Base Empreinte, ADEME)</field>
+    </record>
+</odoo>
