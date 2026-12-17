@@ -33,6 +33,7 @@ dépendent de celui-ci.
         "data/crm_data.xml",
         "data/users_data.xml",
         "data/product_data.xml",
+        "data/automation_rules.xml",
         "views/diagnostic_page.xml",
         "views/diagnostic_data.xml",
          "views/crm_lead_views.xml",
