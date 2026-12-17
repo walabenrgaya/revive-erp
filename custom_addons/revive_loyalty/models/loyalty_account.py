@@ -1,4 +1,5 @@
 from odoo import api, fields, models
+from odoo.exceptions import UserError
 
 TIER_MULTIPLIER = {"bronze": 1.0, "silver": 1.2, "gold": 1.5}
 
@@ -46,12 +47,14 @@ class ReviveLoyaltyAccount(models.Model):
             account = self.create({"partner_id": partner.id})
         if not account.card_id:
             program = self._get_program()
-            card = self.env["loyalty.card"].search([
+            # Droits système : credit_points est la seule méthode qui distribue
+            # des points, et l'utilisateur n8n ne peut pas créer de carte.
+            card = self.env["loyalty.card"].sudo().search([
                 ("partner_id", "=", partner.id),
                 ("program_id", "=", program.id),
             ], limit=1)
             if not card:
-                card = self.env["loyalty.card"].create({
+                card = self.env["loyalty.card"].sudo().create({
                     "program_id": program.id,
                     "partner_id": partner.id,
                     "points": 0,
@@ -62,14 +65,16 @@ class ReviveLoyaltyAccount(models.Model):
     @api.model
     def credit_points(self, partner_id, points, origin, ref=False, passport_id=False):
         """Méthode unique d'attribution, appelée par Python et par n8n."""
-        partner = self.env["res.partner"].browse(partner_id)
+        partner = self.env["res.partner"].browse(partner_id).exists()
+        if not partner:
+            raise UserError("Client introuvable : %s" % partner_id)
         account = self._get_or_create_account(partner)
         final_points = round(points * TIER_MULTIPLIER[account.tier])
 
         # 1) Ajoute les points sur la carte native → utilisables dans le panier
-        account.card_id.points += final_points
+        account.card_id.sudo().points += final_points
         # 2) Historique natif (comme l'assistant « Mise à jour du solde »)
-        self.env["loyalty.history"].create({
+        self.env["loyalty.history"].sudo().create({
             "card_id": account.card_id.id,
             "description": "ReVive : %s %s" % (origin, ref or ""),
             "issued": final_points,
