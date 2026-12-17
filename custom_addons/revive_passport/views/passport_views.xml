@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_passport_list" model="ir.ui.view">
+        <field name="name">revive.passport.list</field>
+        <field name="model">revive.passport</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="product_id"/>
+                <field name="grade"/>
+                <field name="battery_health"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_passport" model="ir.actions.act_window">
+        <field name="name">Passeports</field>
+        <field name="res_model">revive.passport</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <menuitem id="menu_revive_root" name="ReVive" sequence="50"/>
+    <menuitem id="menu_passport" name="Passeports"
+              parent="menu_revive_root" action="action_passport" sequence="10"/>
+</odoo>
