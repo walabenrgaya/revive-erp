@@ -8,6 +8,7 @@
         "security/security.xml",
         "security/ir.model.access.csv",
         "data/device_categories.xml",
+        "views/passport_views.xml",
     ],
     "application": True,
     "license": "LGPL-3",
