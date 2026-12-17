@@ -18,4 +18,5 @@
         <value>crm.lead</value>
         <value eval="['x_device_model_id', 'description']"/>
     </function>
+        <value eval="['x_device_model_id', 'description', 'x_device_age']"/>
 </odoo>
