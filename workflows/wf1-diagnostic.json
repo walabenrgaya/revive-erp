@@ -55,19 +55,17 @@
       ],
       "id": "e2a314ee-0d17-4e56-b430-1919eeee3c8b",
       "name": "lire photo",
+      "alwaysOutputData": true,
       "credentials": {
         "odooApi": {
           "id": "gCBTDJLi6LMC0jaA",
           "name": "Odoo account"
         }
       },
-      "onError": "continueErrorOutput",
-      "alwaysOutputData": true
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
-        "mode": "runOnceForAllItems",
-        "language": "javaScript",
         "jsCode": "// Transforme les photos base64 d'Odoo en images, dans un seul élément pour l'IA\nconst photos = $input.all().filter((item) => item.json.datas);\nif (photos.length === 0) {\n  throw new Error('Aucune photo jointe à cette opportunité');\n}\n\nconst binary = {};\nphotos.forEach((item, i) => {\n  binary[`photo_${i}`] = {\n    data: item.json.datas,\n    mimeType: item.json.mimetype,\n    fileName: item.json.name,\n  };\n});\n\nconst lead = $('Lire opportunité').first().json;\nreturn [{\n  json: {\n    lead_id: lead.id,\n    modele: lead.x_device_model_id ? lead.x_device_model_id[1] : 'non précisé',\n    description: String(lead.description || lead.name)\n      .replace(/<[^>]*>/g, ' ').replace(/\\s+/g, ' ').trim(),\n    nb_photos: photos.length,\n  },\n  binary,\n}];"
       },
       "type": "n8n-nodes-base.code",
@@ -84,7 +82,6 @@
       "parameters": {
         "authentication": "odooApi",
         "resource": "custom",
-        "operation": "getAll",
         "customResource": {
           "__rl": true,
           "value": "crm.lead",
@@ -92,13 +89,12 @@
         },
         "limit": 1,
         "options": {
-          "fieldsList": "name,description,x_device_model_id"
+          "fieldsList": "name,description,x_device_model_id,x_device_age,partner_id,contact_name,email_from,phone"
         },
         "filters": {
           "filter": [
             {
               "fieldName": "id",
-              "operator": "equal",
               "value": "={{ $('Webhook').first().json.body._id }}"
             }
           ]
@@ -126,7 +122,7 @@
         "text": "=Modèle : {{ $json.modele }}\nDescription du client : {{ $json.description }}",
         "hasOutputParser": true,
         "options": {
-          "systemMessage": "Tu es un technicien expert en réparation d'appareils électroniques\n(smartphones, ordinateurs portables, tablettes) pour l'atelier ReVive.\n\nOn te donne des photos d'un appareil et la description de la panne par le client.\nAnalyse-les et réponds UNIQUEMENT avec un objet JSON, sans texte autour.\n\nRègles :\n- \"panne\" : une phrase courte qui décrit la panne la plus probable\n  (écran cassé, batterie défaillante, connecteur de charge, dégât des eaux, autre).\n- \"pieces\" : uniquement des noms pris dans cette liste, recopiés exactement :\n  Écran Galaxy A54\n  Écran iPhone 12\n  Écran iPad 9\n  Batterie Galaxy A54\n  Batterie iPhone 12\n  Caméra arrière Galaxy A54\n  Clavier ThinkPad T480\n  Connecteur de charge USB-C\n  SSD 256 Go\n  RAM 8 Go DDR4\n  Choisis seulement une pièce compatible avec le modèle indiqué par le client.\n  Si aucune pièce ne correspond ou si tu hésites, renvoie une liste vide.\n- \"heures_main_oeuvre\" : un nombre réaliste entre 0.5 et 4.\n- \"etat_general\" : l'état de l'appareil SANS compter la pièce en panne :\n  \"bon\" : cadre et dos intacts, ou aucun autre dégât visible ;\n  \"moyen\" : rayures ou petits chocs sur le cadre ou le dos ;\n  \"mauvais\" : cadre tordu, dos brisé, traces de liquide ou plusieurs parties cassées.\n- \"confiance\" : un nombre entre 0 et 1.\n  Mets une valeur inférieure à 0.6 si les photos sont floues, sombres, ne montrent\n  pas l'appareil, ou si la description et les photos se contredisent.\n- N'invente jamais une panne que tu ne vois pas et que le client ne décrit pas.",
+          "systemMessage": "Tu es un technicien expert en réparation d'appareils électroniques\n(smartphones, ordinateurs portables, tablettes) pour l'atelier ReVive.\n\nOn te donne des photos d'un appareil et la description de la panne par le client.\nAnalyse-les et réponds UNIQUEMENT avec un objet JSON, sans texte autour.\n\nRègles :\n- \"panne\" : une phrase courte qui décrit la panne la plus probable\n  (écran cassé, batterie défaillante, connecteur de charge, dégât des eaux, autre).\n- \"pieces\" : uniquement des noms pris dans cette liste, recopiés exactement :\n  Écran Galaxy A54\n  Écran iPhone 12\n  Écran iPad 9\n  Batterie Galaxy A54\n  Batterie iPhone 12\n  Caméra arrière Galaxy A54\n  Clavier ThinkPad T480\n  Connecteur de charge USB-C\n  SSD 256 Go\n  RAM 8 Go DDR4\n  Liste TOUTES les pièces cassées ou à remplacer, pas seulement la principale.\n  Choisis seulement des pièces compatibles avec le modèle indiqué par le client\n  (jamais le connecteur USB-C pour un iPhone 12, qui a un port Lightning).\n  Si aucune pièce ne correspond ou si tu hésites, renvoie une liste vide.\n- \"heures_main_oeuvre\" : un nombre réaliste entre 0.5 et 4.\n- \"etat_general\" : l'état de l'appareil SANS compter la pièce en panne :\n  \"bon\" : cadre et dos intacts, ou aucun autre dégât visible ;\n  \"moyen\" : rayures ou petits chocs sur le cadre ou le dos ;\n  \"mauvais\" : cadre tordu, dos brisé, traces de liquide ou plusieurs parties cassées.\n- \"confiance\" : un nombre entre 0 et 1.\n  Mets une valeur inférieure à 0.6 si les photos sont floues, sombres, ne montrent\n  pas l'appareil, ou si la description et les photos se contredisent.\n- N'invente jamais une panne que tu ne vois pas et que le client ne décrit pas.",
           "passthroughBinaryImages": true
         }
       },
@@ -138,10 +134,10 @@
       ],
       "id": "9c8c6cd4-8c8c-4af2-81ab-1b8de8f26f51",
       "name": "Agent IA diagnostic",
-      "onError": "continueErrorOutput",
       "retryOnFail": true,
       "maxTries": 3,
-      "waitBetweenTries": 5000
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -214,7 +210,6 @@
       "parameters": {
         "authentication": "odooApi",
         "resource": "custom",
-        "operation": "getAll",
         "customResource": {
           "__rl": true,
           "value": "crm.stage",
@@ -228,7 +223,6 @@
           "filter": [
             {
               "fieldName": "name",
-              "operator": "equal",
               "value": "Diagnostic manuel"
             }
           ]
@@ -237,18 +231,18 @@
       "type": "n8n-nodes-base.odoo",
       "typeVersion": 2,
       "position": [
-        1568,
-        448
+        3808,
+        1120
       ],
       "id": "1e29c5b1-5f0a-4e28-b03a-a722466a3ce8",
       "name": "Chercher étape manuelle",
+      "executeOnce": true,
       "credentials": {
         "odooApi": {
           "id": "gCBTDJLi6LMC0jaA",
           "name": "Odoo account"
         }
-      },
-      "executeOnce": true
+      }
     },
     {
       "parameters": {
@@ -267,8 +261,8 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        1792,
-        448
+        4032,
+        1120
       ],
       "id": "eea10603-d5d8-4dbf-a1e0-ab697d0b1bc7",
       "name": "Préparer étape"
@@ -298,8 +292,8 @@
       "type": "n8n-nodes-base.odoo",
       "typeVersion": 2,
       "position": [
-        2016,
-        448
+        4256,
+        1120
       ],
       "id": "63341051-6ecb-4440-930f-346527de4f95",
       "name": "Passer en Diagnostic manuel",
@@ -309,6 +303,842 @@
           "name": "Odoo account"
         }
       }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b8f77b51-a4df-48aa-a1db-01624d99d5b4",
+              "leftValue": "={{ $('Agent IA diagnostic').first().json.output.pieces.length }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1568,
+        0
+      ],
+      "id": "19f600ef-94c9-4e0f-ae70-8cb5393dad2f",
+      "name": "Aucune pièce trouvée ?"
+    },
+    {
+      "parameters": {
+        "authentication": "odooApi",
+        "resource": "custom",
+        "operation": "getAll",
+        "customResource": {
+          "__rl": true,
+          "value": "res.partner",
+          "mode": "id"
+        },
+        "limit": 1,
+        "options": {
+          "fieldsList": "name,email"
+        },
+        "filters": {
+          "filter": [
+            {
+              "fieldName": "={{ $('Lire opportunité').first().json.partner_id ? 'id' : 'email' }}",
+              "operator": "equal",
+              "value": "={{ $('Lire opportunité').first().json.partner_id ? $('Lire opportunité').first().json.partner_id[0] : $('Lire opportunité').first().json.email_from }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.odoo",
+      "typeVersion": 2,
+      "position": [
+        1792,
+        0
+      ],
+      "id": "622c242f-b863-4cee-a90a-968089b1f270",
+      "name": "Chercher client",
+      "credentials": {
+        "odooApi": {
+          "id": "gCBTDJLi6LMC0jaA",
+          "name": "Odoo account"
+        }
+      },
+      "executeOnce": true,
+      "onError": "continueErrorOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1f62ced5-5128-4523-9ac9-2ae201bc5a71",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2016,
+        0
+      ],
+      "id": "83ee86e9-d1ed-4c26-9a6d-ab89f131063a",
+      "name": "Client connu ?"
+    },
+    {
+      "parameters": {
+        "authentication": "odooApi",
+        "resource": "custom",
+        "operation": "create",
+        "customResource": {
+          "__rl": true,
+          "value": "res.partner",
+          "mode": "id"
+        },
+        "fieldsToSend": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "value": {
+            "name": "={{ $('Lire opportunité').first().json.contact_name || $('Lire opportunité').first().json.email_from }}",
+            "email": "={{ $('Lire opportunité').first().json.email_from }}",
+            "phone": "={{ $('Lire opportunité').first().json.phone || '' }}"
+          },
+          "schema": [
+            {
+              "id": "name",
+              "displayName": "Nom",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "removed": false,
+              "type": "string"
+            },
+            {
+              "id": "email",
+              "displayName": "E-mail",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "removed": false,
+              "type": "string"
+            },
+            {
+              "id": "phone",
+              "displayName": "Téléphone",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "removed": false,
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.odoo",
+      "typeVersion": 2,
+      "position": [
+        2240,
+        224
+      ],
+      "id": "b9b6dc35-8e47-49dc-a33d-127c2cb22ced",
+      "name": "Créer client",
+      "credentials": {
+        "odooApi": {
+          "id": "gCBTDJLi6LMC0jaA",
+          "name": "Odoo account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "authentication": "odooApi",
+        "resource": "custom",
+        "operation": "getAll",
+        "customResource": {
+          "__rl": true,
+          "value": "product.product",
+          "mode": "id"
+        },
+        "limit": 200,
+        "options": {
+          "fieldsList": "name,list_price,standard_price,qty_available"
+        },
+        "filters": {
+          "filter": [
+            {
+              "fieldName": "categ_id.name",
+              "operator": "equal",
+              "value": "Pièces détachées"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.odoo",
+      "typeVersion": 2,
+      "position": [
+        2464,
+        0
+      ],
+      "id": "6868e982-714f-4f15-b53f-612e1fe5d0f8",
+      "name": "Lire pièces",
+      "credentials": {
+        "odooApi": {
+          "id": "gCBTDJLi6LMC0jaA",
+          "name": "Odoo account"
+        }
+      },
+      "executeOnce": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "authentication": "odooApi",
+        "resource": "custom",
+        "operation": "getAll",
+        "customResource": {
+          "__rl": true,
+          "value": "product.product",
+          "mode": "id"
+        },
+        "limit": 1,
+        "options": {
+          "fieldsList": "name,x_reference_value"
+        },
+        "filters": {
+          "filter": [
+            {
+              "fieldName": "product_tmpl_id",
+              "operator": "equal",
+              "value": "={{ $('Lire opportunité').first().json.x_device_model_id[0] }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.odoo",
+      "typeVersion": 2,
+      "position": [
+        2688,
+        0
+      ],
+      "id": "ce517b0d-a3ca-4bae-924b-c61b58724028",
+      "name": "Lire modèle",
+      "credentials": {
+        "odooApi": {
+          "id": "gCBTDJLi6LMC0jaA",
+          "name": "Odoo account"
+        }
+      },
+      "executeOnce": true,
+      "onError": "continueErrorOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "authentication": "odooApi",
+        "resource": "custom",
+        "operation": "getAll",
+        "customResource": {
+          "__rl": true,
+          "value": "product.product",
+          "mode": "id"
+        },
+        "limit": 1,
+        "options": {
+          "fieldsList": "name,list_price"
+        },
+        "filters": {
+          "filter": [
+            {
+              "fieldName": "name",
+              "operator": "like",
+              "value": "Main-d'œuvre"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.odoo",
+      "typeVersion": 2,
+      "position": [
+        2912,
+        0
+      ],
+      "id": "ccc2ac1c-ca3a-46cc-a283-c23ffe3fe46f",
+      "name": "Lire main-d'œuvre",
+      "credentials": {
+        "odooApi": {
+          "id": "gCBTDJLi6LMC0jaA",
+          "name": "Odoo account"
+        }
+      },
+      "executeOnce": true,
+      "onError": "continueErrorOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Règle métier : l'IA propose, ce calcul décide (pas l'IA)\nconst lead = $('Lire opportunité').first().json;\nconst ia = $('Agent IA diagnostic').first().json.output;\nconst catalogue = $('Lire pièces').all().map((i) => i.json);\nconst modele = $('Lire modèle').first().json;\nconst mainOeuvre = $(\"Lire main-d'œuvre\").first().json;\n\n// Client trouvé dans Odoo, ou créé juste avant\nconst nouveau = $('Créer client').isExecuted;\nconst client = nouveau\n  ? { id: $('Créer client').first().json.id, name: lead.contact_name || lead.email_from, email: lead.email_from }\n  : $('Chercher client').first().json;\n\n// Contrôles : une erreur ici envoie l'opportunité en « Diagnostic manuel »\nconst email = lead.email_from || client.email;\nif (!email) throw new Error('Aucune adresse e-mail pour ce client');\nif (!modele.id || !(modele.x_reference_value > 0)) throw new Error('Modèle sans valeur de référence');\nif (!mainOeuvre.id) throw new Error(\"Produit Main-d'œuvre introuvable\");\n\nconst pieces = [...new Set(ia.pieces)].map((nom) => {\n  const p = catalogue.find((c) => c.name.trim().toLowerCase() === nom.trim().toLowerCase());\n  if (!p) throw new Error('Pièce inconnue dans Odoo : ' + nom);\n  return p;\n});\n\n// cout = somme(prix des pièces) + heures x tarif horaire\nconst coutPieces = pieces.reduce((t, p) => t + p.list_price, 0);\nconst cout = coutPieces + ia.heures_main_oeuvre * mainOeuvre.list_price;\nconst ratio = cout / modele.x_reference_value;\n\nreturn [{\n  json: {\n    lead_id: lead.id,\n    client: { id: client.id, nom: client.name, email },\n    modele: { id: modele.id, nom: modele.name, valeur_reference: modele.x_reference_value },\n    main_oeuvre: { id: mainOeuvre.id, heures: ia.heures_main_oeuvre, tarif: mainOeuvre.list_price },\n    pieces: pieces.map((p) => ({ id: p.id, nom: p.name, prix: p.list_price, cout_achat: p.standard_price, stock: p.qty_available })),\n    pieces_manquantes: pieces.filter((p) => p.qty_available <= 0).length,\n    cout,\n    ratio: Math.round(ratio * 1000) / 1000,\n    decision: ratio < 0.5 ? 'reparation' : 'rachat',\n  },\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3136,
+        0
+      ],
+      "id": "87293d8c-12c0-40ea-998c-00b94a3a88a3",
+      "name": "Calculer coût et ratio",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b3c9d4f7-f3a3-4798-9373-87501fd55ec7",
+              "leftValue": "={{ $json.decision }}",
+              "rightValue": "reparation",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3360,
+        0
+      ],
+      "id": "49d18caa-edab-43b0-820a-2aa071b5411a",
+      "name": "Ratio < 0.5 ?"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const d = $('Calculer coût et ratio').first().json;\nreturn [{\n  json: {\n    partner_id: d.client.id,\n    opportunity_id: d.lead_id,\n    origin: 'Opportunité ' + d.lead_id,\n    order_line: [\n      ...d.pieces.map((p) => [0, 0, { product_id: p.id, product_uom_qty: 1, price_unit: p.prix }]),\n      [0, 0, { product_id: d.main_oeuvre.id, product_uom_qty: d.main_oeuvre.heures, price_unit: d.main_oeuvre.tarif }],\n    ],\n  },\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3584,
+        -224
+      ],
+      "id": "722b21d4-18f2-416a-840c-8becf995df01",
+      "name": "Préparer devis",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "authentication": "odooApi",
+        "resource": "custom",
+        "operation": "create",
+        "customResource": {
+          "__rl": true,
+          "value": "sale.order",
+          "mode": "id"
+        },
+        "fieldsToSend": {
+          "mappingMode": "autoMapInputData",
+          "value": null,
+          "matchingColumns": [],
+          "schema": []
+        }
+      },
+      "type": "n8n-nodes-base.odoo",
+      "typeVersion": 2,
+      "position": [
+        3808,
+        -224
+      ],
+      "id": "ca44c12b-d69c-480b-ab94-fe4532f55c5f",
+      "name": "Créer devis",
+      "credentials": {
+        "odooApi": {
+          "id": "gCBTDJLi6LMC0jaA",
+          "name": "Odoo account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const d = $('Calculer coût et ratio').first().json;\nconst ia = $('Agent IA diagnostic').first().json.output;\nreturn [{\n  json: {\n    partner_id: d.client.id,\n    product_id: d.modele.id,\n    product_qty: 1,\n    x_intervention_type: 'client',\n    internal_notes: 'Opportunité ' + d.lead_id + ' - Diagnostic IA : ' + ia.panne,\n    move_ids: d.pieces.map((p) => [0, 0, { product_id: p.id, product_uom_qty: 1, repair_line_type: 'add' }]),\n  },\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4032,
+        -224
+      ],
+      "id": "bf18dfb4-ccd3-4f30-ae2b-f4d0e1b0980d",
+      "name": "Préparer réparation",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "authentication": "odooApi",
+        "resource": "custom",
+        "operation": "create",
+        "customResource": {
+          "__rl": true,
+          "value": "repair.order",
+          "mode": "id"
+        },
+        "fieldsToSend": {
+          "mappingMode": "autoMapInputData",
+          "value": null,
+          "matchingColumns": [],
+          "schema": []
+        }
+      },
+      "type": "n8n-nodes-base.odoo",
+      "typeVersion": 2,
+      "position": [
+        4256,
+        -224
+      ],
+      "id": "7e09886a-a3fc-4b92-84ce-cbe64dc2f29f",
+      "name": "Créer ordre de réparation",
+      "credentials": {
+        "odooApi": {
+          "id": "gCBTDJLi6LMC0jaA",
+          "name": "Odoo account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "aba2bab1-42ba-40d5-be87-1f9e89d6ba10",
+              "leftValue": "={{ $('Calculer coût et ratio').first().json.pieces_manquantes }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        4480,
+        -224
+      ],
+      "id": "0676cffe-a136-4fec-a4ff-63d93677336a",
+      "name": "Pièce en rupture ?"
+    },
+    {
+      "parameters": {
+        "authentication": "odooApi",
+        "resource": "custom",
+        "operation": "getAll",
+        "customResource": {
+          "__rl": true,
+          "value": "res.partner",
+          "mode": "id"
+        },
+        "limit": 1,
+        "options": {
+          "fieldsList": "name"
+        },
+        "filters": {
+          "filter": [
+            {
+              "fieldName": "name",
+              "operator": "equal",
+              "value": "TunisParts Distribution"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.odoo",
+      "typeVersion": 2,
+      "position": [
+        4704,
+        -448
+      ],
+      "id": "ba004485-bcf1-4eaf-81cc-073671ed7ae7",
+      "name": "Chercher fournisseur",
+      "credentials": {
+        "odooApi": {
+          "id": "gCBTDJLi6LMC0jaA",
+          "name": "Odoo account"
+        }
+      },
+      "executeOnce": true,
+      "onError": "continueErrorOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const d = $('Calculer coût et ratio').first().json;\nconst fournisseur = $input.first().json;\nif (!fournisseur.id) throw new Error('Fournisseur de pièces introuvable');\nreturn [{\n  json: {\n    partner_id: fournisseur.id,\n    origin: 'Opportunité ' + d.lead_id,\n    order_line: d.pieces.filter((p) => p.stock <= 0)\n      .map((p) => [0, 0, { product_id: p.id, product_qty: 1, price_unit: p.cout_achat }]),\n  },\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4928,
+        -448
+      ],
+      "id": "b13b01bb-3c6e-4031-b271-a65a09678f7e",
+      "name": "Préparer commande pièces",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "authentication": "odooApi",
+        "resource": "custom",
+        "operation": "create",
+        "customResource": {
+          "__rl": true,
+          "value": "purchase.order",
+          "mode": "id"
+        },
+        "fieldsToSend": {
+          "mappingMode": "autoMapInputData",
+          "value": null,
+          "matchingColumns": [],
+          "schema": []
+        }
+      },
+      "type": "n8n-nodes-base.odoo",
+      "typeVersion": 2,
+      "position": [
+        5152,
+        -448
+      ],
+      "id": "d68586c7-b0a1-484f-a215-d06b7c546469",
+      "name": "Créer commande fournisseur",
+      "credentials": {
+        "odooApi": {
+          "id": "gCBTDJLi6LMC0jaA",
+          "name": "Odoo account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// prix = valeur de référence x coefficient d'état x coefficient d'âge\nconst COEF_ETAT = { bon: 0.6, moyen: 0.4, mauvais: 0.2 };\nconst COEF_AGE = { lt1: 1, '1_2': 0.85, '3_4': 0.65, '5p': 0.45 };\nconst LIBELLE_AGE = { lt1: \"moins d'1 an\", '1_2': '1 à 2 ans', '3_4': '3 à 4 ans', '5p': '5 ans et plus' };\nconst AGE_INCONNU = 0.65; // anciennes opportunités sans âge\n\nconst d = $('Calculer coût et ratio').first().json;\nconst etat = $('Agent IA diagnostic').first().json.output.etat_general;\n\n// L'âge vient du champ x_device_age rempli dans /diagnostic\nconst age = $('Lire opportunité').first().json.x_device_age;\nconst coefAge = COEF_AGE[age] ?? AGE_INCONNU;\nconst prix = Math.round(d.modele.valeur_reference * COEF_ETAT[etat] * coefAge);\n\nreturn [{\n  json: {\n    partner_id: d.client.id,\n    origin: 'Opportunité ' + d.lead_id,\n    order_line: [[0, 0, {\n      product_id: d.modele.id,\n      name: `Rachat ${d.modele.nom} - état ${etat}, âge ${LIBELLE_AGE[age] || 'non précisé'}`,\n      product_qty: 1,\n      price_unit: prix,\n      tax_ids: [[5, 0, 0]],\n    }]],\n  },\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3808,
+        224
+      ],
+      "id": "4493c13d-60db-422a-83ae-b4fddcfc4c53",
+      "name": "Calculer prix de rachat",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "authentication": "odooApi",
+        "resource": "custom",
+        "operation": "create",
+        "customResource": {
+          "__rl": true,
+          "value": "purchase.order",
+          "mode": "id"
+        },
+        "fieldsToSend": {
+          "mappingMode": "autoMapInputData",
+          "value": null,
+          "matchingColumns": [],
+          "schema": []
+        }
+      },
+      "type": "n8n-nodes-base.odoo",
+      "typeVersion": 2,
+      "position": [
+        4032,
+        224
+      ],
+      "id": "d42c16b3-9d5a-4b75-b585-8f28b5bf6316",
+      "name": "Créer offre de rachat",
+      "credentials": {
+        "odooApi": {
+          "id": "gCBTDJLi6LMC0jaA",
+          "name": "Odoo account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "authentication": "odooApi",
+        "resource": "custom",
+        "operation": "getAll",
+        "customResource": {
+          "__rl": true,
+          "value": "={{ $('Calculer coût et ratio').first().json.decision === 'rachat' ? 'purchase.order' : 'sale.order' }}",
+          "mode": "id"
+        },
+        "limit": 1,
+        "options": {
+          "fieldsList": "name,amount_total,currency_id"
+        },
+        "filters": {
+          "filter": [
+            {
+              "fieldName": "id",
+              "operator": "equal",
+              "value": "={{ $('Calculer coût et ratio').first().json.decision === 'rachat' ? $('Créer offre de rachat').first().json.id : $('Créer devis').first().json.id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.odoo",
+      "typeVersion": 2,
+      "position": [
+        5376,
+        0
+      ],
+      "id": "a6f6bfcc-bbad-46e4-bb13-52334a52b83e",
+      "name": "Lire document",
+      "credentials": {
+        "odooApi": {
+          "id": "gCBTDJLi6LMC0jaA",
+          "name": "Odoo account"
+        }
+      },
+      "executeOnce": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "authentication": "odooApi",
+        "resource": "custom",
+        "operation": "getAll",
+        "customResource": {
+          "__rl": true,
+          "value": "crm.stage",
+          "mode": "id"
+        },
+        "limit": 1,
+        "options": {
+          "fieldsList": "name"
+        },
+        "filters": {
+          "filter": [
+            {
+              "fieldName": "name",
+              "operator": "equal",
+              "value": "Devis envoyé"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.odoo",
+      "typeVersion": 2,
+      "position": [
+        5600,
+        0
+      ],
+      "id": "711e4e37-6af4-44cf-ad57-dd8335987050",
+      "name": "Chercher étape devis",
+      "credentials": {
+        "odooApi": {
+          "id": "gCBTDJLi6LMC0jaA",
+          "name": "Odoo account"
+        }
+      },
+      "executeOnce": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "action": "generate",
+        "dataPropertyName": "jeton",
+        "encodingType": "hex",
+        "stringLength": 32
+      },
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 2,
+      "position": [
+        5824,
+        0
+      ],
+      "id": "2a0df2a1-1a59-437e-9335-5f8f21a8706e",
+      "name": "Générer jeton",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const d = $('Calculer coût et ratio').first().json;\nconst etape = $('Chercher étape devis').first().json;\nif (!etape.id) throw new Error('Étape « Devis envoyé » introuvable');\nreturn [{\n  json: {\n    x_accept_token: $input.first().json.jeton,\n    x_ai_diagnosis: JSON.stringify($('Agent IA diagnostic').first().json.output),\n    expected_revenue: $('Lire document').first().json.amount_total,\n    partner_id: d.client.id,\n    stage_id: etape.id,\n  },\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6048,
+        0
+      ],
+      "id": "82478c2b-af98-4c06-a92e-f63ad3d489a5",
+      "name": "Préparer opportunité",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "authentication": "odooApi",
+        "resource": "custom",
+        "operation": "update",
+        "customResource": {
+          "__rl": true,
+          "value": "crm.lead",
+          "mode": "id"
+        },
+        "recordId": {
+          "__rl": true,
+          "value": "={{ $('Webhook').first().json.body._id }}",
+          "mode": "id"
+        },
+        "fieldsToSend": {
+          "mappingMode": "autoMapInputData",
+          "value": null,
+          "matchingColumns": [],
+          "schema": []
+        }
+      },
+      "type": "n8n-nodes-base.odoo",
+      "typeVersion": 2,
+      "position": [
+        6272,
+        0
+      ],
+      "id": "0ce7397c-0eaf-49e4-8fd6-6f87d6dfd7f7",
+      "name": "Mettre à jour opportunité",
+      "credentials": {
+        "odooApi": {
+          "id": "gCBTDJLi6LMC0jaA",
+          "name": "Odoo account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Tu écris au nom de ReVive, atelier de réparation et de rachat d'appareils.\nÉcris en français le corps d'un e-mail pour le client : 3 ou 4 phrases simples et polies.\nC'est un pré-diagnostic à distance, fait à partir des photos et de la description : ne dis jamais\nque nous avons reu, examiné ou testé l'appareil. Explique le diagnostic, puis la proposition. Ne cite aucun prix, aucun délai et aucun lien :\nils sont ajoutés après ton texte. N'écris ni objet, ni « Bonjour », ni signature, ni mise en forme.\n\nAppareil : {{ $('Calculer coût et ratio').first().json.modele.nom }}\nDiagnostic : {{ $('Agent IA diagnostic').first().json.output.panne }}\nÉtat général : {{ $('Agent IA diagnostic').first().json.output.etat_general }}\nProposition : {{ $('Calculer coût et ratio').first().json.decision === 'rachat' ? \"rachat de l'appareil par ReVive, car la réparation coûterait trop cher par rapport à sa valeur\" : \"réparation de l'appareil, qui sera ensuite rendu au client\" }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        6496,
+        0
+      ],
+      "id": "b6fbf639-1fbe-43e9-a0ce-949aa907bbbf",
+      "name": "Rédiger e-mail",
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const d = $('Calculer coût et ratio').first().json;\nconst doc = $('Lire document').first().json;\nconst rachat = d.decision === 'rachat';\nconst esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;');\n\n// Si l'IA ne répond pas, un texte simple la remplace\nconst secours = rachat\n  ? `Après analyse de vos photos, réparer votre ${d.modele.nom} coûterait trop cher. Nous vous proposons de le racheter.`\n  : `Après analyse de vos photos, nous pouvons réparer votre ${d.modele.nom}.`;\nconst texte = ($input.first().json.text || secours).trim();\nconst montant = `${doc.amount_total.toFixed(2).replace('.', ',')} ${doc.currency_id[1]}`;\nconst lien = `http://localhost:5678/webhook/revive-accept?lead=${d.lead_id}&token=${$('Générer jeton').first().json.jeton}`;\n\nconst html = `<div style=\"font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#222\">\n  <h2 style=\"color:#1b7f5c\">ReVive</h2>\n  <p>Bonjour ${esc(d.client.nom)},</p>\n  <p>${esc(texte).replace(/\\n+/g, '</p><p>')}</p>\n  <p style=\"font-size:18px\"><strong>${rachat ? 'Notre offre de rachat' : 'Prix de la réparation'} : ${esc(montant)}</strong><br>\n  <small>Référence : ${esc(doc.name)}</small></p>\n  <p><a href=\"${esc(lien)}\" style=\"background:#1b7f5c;color:#fff;padding:12px 24px;border-radius:6px;text-decoration:none\">J'accepte</a></p>\n  <p>À bientôt,<br>L'équipe ReVive</p>\n</div>`;\nreturn [{\n  json: {\n    destinataire: d.client.email,\n    objet: rachat ? `ReVive : offre de rachat pour votre ${d.modele.nom}` : `ReVive : devis de réparation pour votre ${d.modele.nom}`,\n    html,\n  },\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6944,
+        0
+      ],
+      "id": "430ba95e-bf65-4fd5-ab4a-134b96ba50de",
+      "name": "Mettre en page e-mail",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "fromEmail": "ReVive <atelier@revive.local>",
+        "toEmail": "={{ $json.destinataire }}",
+        "subject": "={{ $json.objet }}",
+        "emailFormat": "html",
+        "html": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        7168,
+        0
+      ],
+      "id": "9c3dff75-c6fb-4183-9e91-92fde445803b",
+      "name": "Envoyer e-mail",
+      "credentials": {
+        "smtp": {
+          "id": "UGQqUq81VCUtUxar",
+          "name": "SMTP account"
+        }
+      },
+      "onError": "continueErrorOutput"
     }
   ],
   "pinData": {},
@@ -403,6 +1233,11 @@
             "node": "Agent IA diagnostic",
             "type": "ai_languageModel",
             "index": 0
+          },
+          {
+            "node": "Rédiger e-mail",
+            "type": "ai_languageModel",
+            "index": 0
           }
         ]
       ]
@@ -427,7 +1262,13 @@
             "index": 0
           }
         ],
-        []
+        [
+          {
+            "node": "Aucune pièce trouvée ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
     "Chercher étape manuelle": {
@@ -446,6 +1287,479 @@
         [
           {
             "node": "Passer en Diagnostic manuel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aucune pièce trouvée ?": {
+      "main": [
+        [
+          {
+            "node": "Chercher étape manuelle",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Chercher client",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chercher client": {
+      "main": [
+        [
+          {
+            "node": "Client connu ?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Chercher étape manuelle",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Client connu ?": {
+      "main": [
+        [
+          {
+            "node": "Lire pièces",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Créer client",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Créer client": {
+      "main": [
+        [
+          {
+            "node": "Lire pièces",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Chercher étape manuelle",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lire pièces": {
+      "main": [
+        [
+          {
+            "node": "Lire modèle",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Chercher étape manuelle",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lire modèle": {
+      "main": [
+        [
+          {
+            "node": "Lire main-d'œuvre",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Chercher étape manuelle",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lire main-d'œuvre": {
+      "main": [
+        [
+          {
+            "node": "Calculer coût et ratio",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Chercher étape manuelle",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculer coût et ratio": {
+      "main": [
+        [
+          {
+            "node": "Ratio < 0.5 ?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Chercher étape manuelle",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ratio < 0.5 ?": {
+      "main": [
+        [
+          {
+            "node": "Préparer devis",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Calculer prix de rachat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Préparer devis": {
+      "main": [
+        [
+          {
+            "node": "Créer devis",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Chercher étape manuelle",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Créer devis": {
+      "main": [
+        [
+          {
+            "node": "Préparer réparation",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Chercher étape manuelle",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Préparer réparation": {
+      "main": [
+        [
+          {
+            "node": "Créer ordre de réparation",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Chercher étape manuelle",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Créer ordre de réparation": {
+      "main": [
+        [
+          {
+            "node": "Pièce en rupture ?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Chercher étape manuelle",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pièce en rupture ?": {
+      "main": [
+        [
+          {
+            "node": "Chercher fournisseur",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Lire document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chercher fournisseur": {
+      "main": [
+        [
+          {
+            "node": "Préparer commande pièces",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Chercher étape manuelle",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Préparer commande pièces": {
+      "main": [
+        [
+          {
+            "node": "Créer commande fournisseur",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Chercher étape manuelle",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Créer commande fournisseur": {
+      "main": [
+        [
+          {
+            "node": "Lire document",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Chercher étape manuelle",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculer prix de rachat": {
+      "main": [
+        [
+          {
+            "node": "Créer offre de rachat",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Chercher étape manuelle",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Créer offre de rachat": {
+      "main": [
+        [
+          {
+            "node": "Lire document",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Chercher étape manuelle",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lire document": {
+      "main": [
+        [
+          {
+            "node": "Chercher étape devis",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Chercher étape manuelle",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chercher étape devis": {
+      "main": [
+        [
+          {
+            "node": "Générer jeton",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Chercher étape manuelle",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Générer jeton": {
+      "main": [
+        [
+          {
+            "node": "Préparer opportunité",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Chercher étape manuelle",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Préparer opportunité": {
+      "main": [
+        [
+          {
+            "node": "Mettre à jour opportunité",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Chercher étape manuelle",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mettre à jour opportunité": {
+      "main": [
+        [
+          {
+            "node": "Rédiger e-mail",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Chercher étape manuelle",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rédiger e-mail": {
+      "main": [
+        [
+          {
+            "node": "Mettre en page e-mail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mettre en page e-mail": {
+      "main": [
+        [
+          {
+            "node": "Envoyer e-mail",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Chercher étape manuelle",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Envoyer e-mail": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Chercher étape manuelle",
             "type": "main",
             "index": 0
           }
