@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Tâche 25 : tableau de bord d'impact.
+        « Sauvé » = états for_sale, sold et returned (SAVED_STATES dans models/passport.py).
+        Les totaux apparaissent en haut du tableau croisé (ligne « Total ») :
+        nombre d'appareils sauvés, kg de CO₂ et de déchets évités.
+    -->
+    <record id="view_passport_impact_graph" model="ir.ui.view">
+        <field name="name">revive.passport.impact.graph</field>
+        <field name="model">revive.passport</field>
+        <field name="arch" type="xml">
+            <graph string="Appareils sauvés" type="bar" stacked="1" sample="1">
+                <field name="saved_date" interval="month"/>
+                <field name="category_id"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_passport_impact_pivot" model="ir.ui.view">
+        <field name="name">revive.passport.impact.pivot</field>
+        <field name="model">revive.passport</field>
+        <field name="arch" type="xml">
+            <pivot string="Impact environnemental" display_quantity="1" sample="1">
+                <field name="category_id" type="row"/>
+                <field name="grade" type="col"/>
+                <field name="co2_saved_kg" type="measure"/>
+                <field name="waste_saved_kg" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_passport_impact_search" model="ir.ui.view">
+        <field name="name">revive.passport.impact.search</field>
+        <field name="model">revive.passport</field>
+        <field name="arch" type="xml">
+            <search string="Impact">
+                <field name="product_id"/>
+                <field name="category_id"/>
+                <filter name="saved_date" string="Date de sauvetage" date="saved_date"/>
+                <separator/>
+                <filter name="group_category" string="Catégorie" context="{'group_by': 'category_id'}"/>
+                <filter name="group_grade" string="Grade" context="{'group_by': 'grade'}"/>
+                <filter name="group_month" string="Mois" context="{'group_by': 'saved_date:month'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_impact" model="ir.actions.act_window">
+        <field name="name">Impact</field>
+        <field name="res_model">revive.passport</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'pivot', 'view_id': ref('view_passport_impact_pivot')}),
+            (0, 0, {'view_mode': 'graph', 'view_id': ref('view_passport_impact_graph')}),
+            (0, 0, {'view_mode': 'list'})]"/>
+        <field name="search_view_id" ref="view_passport_impact_search"/>
+        <!-- Toujours les seuls appareils sauvés, même si on retire un filtre -->
+        <field name="domain">[('state', 'in', ('for_sale', 'sold', 'returned'))]</field>
+        <field name="context">{}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucun appareil sauvé pour l'instant</p>
+            <p>Un appareil compte dès qu'il est remis en vente, vendu ou réparé et rendu à son propriétaire.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_impact" name="Impact"
+              parent="menu_revive_root" action="action_impact" sequence="15"/>
+
+    <!-- Option : bloc « Notre impact » sur la page d'accueil du site -->
+    <template id="website_impact_block" inherit_id="website.layout" name="ReVive : notre impact">
+        <xpath expr="//main" position="inside">
+            <t t-if="pageName == 'homepage'">
+                <t t-set="impact" t-value="request.env['revive.passport'].get_impact_totals()"/>
+                <section class="py-5 bg-light">
+                    <div class="container text-center">
+                        <h2 class="mb-4">Notre impact</h2>
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <div class="display-5 fw-bold text-success" t-out="impact['devices']"/>
+                                <div>appareils sauvés</div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="display-5 fw-bold text-success"><t t-out="impact['co2_kg']"/> kg</div>
+                                <div>de CO₂ évités</div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="display-5 fw-bold text-success"><t t-out="impact['waste_kg']"/> kg</div>
+                                <div>de déchets évités</div>
+                            </div>
+                        </div>
+                        <p class="text-muted small mt-2">Source des facteurs CO₂ : ADEME, Base Empreinte.</p>
+                    </div>
+                </section>
+            </t>
+        </xpath>
+    </template>
+</odoo>
