@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Carte « Mes points ReVive » sur la page /my -->
+    <template id="portal_my_home_points" inherit_id="portal.portal_my_home">
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="inside">
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="title">Mes points ReVive</t>
+                <t t-set="url" t-value="'/my/points'"/>
+                <t t-set="text">Solde, niveau et historique de vos points</t>
+                <t t-set="placeholder_count" t-value="'points_count'"/>
+            </t>
+        </xpath>
+    </template>
+
+    <!-- Page /my/points -->
+    <template id="portal_my_points">
+        <t t-call="portal.portal_layout">
+            <h3 class="mt-4">Mes points ReVive</h3>
+            <t t-if="account">
+                <div class="row my-3">
+                    <div class="col-md-4"><strong>Solde :</strong>
+                        <span t-esc="int(account.card_id.points)"/> points</div>
+                    <div class="col-md-4"><strong>Niveau :</strong>
+                        <span class="badge text-bg-info" t-field="account.tier"/></div>
+                    <div class="col-md-4"><strong>Total gagné :</strong>
+                        <span t-esc="account.total_earned"/> points</div>
+                </div>
+                <p class="text-muted">Bronze &lt; 500 · Argent 500–1499 · Or ≥ 1500 points gagnés</p>
+            </t>
+            <t t-else="">
+                <p>Vous n'avez pas encore de points ReVive.</p>
+            </t>
+            <table t-if="transactions" class="table table-sm o_portal_my_doc_table">
+                <thead><tr><th>Date</th><th>Origine</th><th>Référence</th><th class="text-end">Points</th></tr></thead>
+                <tbody>
+                    <tr t-foreach="transactions" t-as="t">
+                        <td><span t-field="t.date"/></td>
+                        <td><span t-field="t.origin"/></td>
+                        <td><span t-esc="t.ref or ''"/></td>
+                        <td class="text-end"><span t-esc="t.points"/></td>
+                    </tr>
+                </tbody>
+            </table>
+        </t>
+    </template>
+</odoo>

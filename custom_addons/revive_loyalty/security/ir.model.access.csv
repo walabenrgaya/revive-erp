@@ -1,3 +1,4 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_revive_loyalty_account_user,revive.loyalty.account user,model_revive_loyalty_account,base.group_user,1,1,1,0
 access_revive_loyalty_transaction_user,revive.loyalty.transaction user,model_revive_loyalty_transaction,base.group_user,1,1,1,0
+access_revive_loyalty_transaction_portal,revive.loyalty.transaction portal,model_revive_loyalty_transaction,base.group_portal,1,0,0,0
