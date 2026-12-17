@@ -40,6 +40,10 @@ class Passport(models.Model):
     waste_saved_kg = fields.Float(
         "Déchets évités (kg)", compute="_compute_impact", store=True)
     qr_url = fields.Char("Adresse du QR code", compute="_compute_qr_url")
+    saved_date = fields.Datetime(
+        "Sauvé le", compute="_compute_saved_date", store=True,
+        help="Date de la remise en vente ou de la réparation qui a sauvé l'appareil "
+             "(tableau de bord d'impact).")
 
     _token_uniq = models.Constraint("unique(token)", "Jeton déjà utilisé")
 
@@ -50,6 +54,24 @@ class Passport(models.Model):
             saved = passport.state in SAVED_STATES
             passport.co2_saved_kg = passport.category_id.co2_saved_kg if saved else 0.0
             passport.waste_saved_kg = passport.category_id.waste_saved_kg if saved else 0.0
+
+    @api.depends("state", "event_ids.date", "event_ids.event_type")
+    def _compute_saved_date(self):
+        for passport in self:
+            events = passport.event_ids.filtered(
+                lambda e: e.event_type in ("resale", "repair"))
+            saved = passport.state in SAVED_STATES and events
+            passport.saved_date = max(events.mapped("date")) if saved else False
+
+    @api.model
+    def get_impact_totals(self):
+        """Totaux du tableau de bord et du bloc « Notre impact » du site."""
+        saved = self.sudo().search([("state", "in", SAVED_STATES)])
+        return {
+            "devices": len(saved),
+            "co2_kg": round(sum(saved.mapped("co2_saved_kg")), 1),
+            "waste_kg": round(sum(saved.mapped("waste_saved_kg")), 1),
+        }
 
     @api.depends("token")
     def _compute_qr_url(self):
