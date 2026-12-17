@@ -53,6 +53,20 @@
                                     </select>
                                 </div>
 
+                                <div class="mb-3 col-12 s_website_form_field s_website_form_required" data-type="char" data-name="Field">
+                                    <label class="s_website_form_label" for="diag_age">
+                                        <span class="s_website_form_label_content">Âge de l'appareil</span>
+                                        <span class="s_website_form_mark"> *</span>
+                                    </label>
+                                    <select id="diag_age" class="form-select s_website_form_input" name="Âge de l'appareil" required="1">
+                                        <option value="">Choisir...</option>
+                                        <option value="Moins d'1 an">Moins d'1 an</option>
+                                        <option value="1 à 2 ans">1 à 2 ans</option>
+                                        <option value="3 à 4 ans">3 à 4 ans</option>
+                                        <option value="5 ans et plus">5 ans et plus</option>
+                                    </select>
+                                </div>
+
                                 <div class="mb-3 col-12 s_website_form_field s_website_form_required" data-type="many2one" data-name="Field">
                                     <label class="s_website_form_label" for="diag_modele">
                                         <span class="s_website_form_label_content">Modèle</span>
