@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Tâche 20 : règles d'automatisation qui déclenchent les workflows n8n.
+        Les URL commencent par n8n et pas localhost : c'est le conteneur Odoo qui appelle n8n.
+        Odoo envoie le webhook après la validation de la transaction (postcommit) :
+        les photos du formulaire sont donc déjà jointes quand n8n lit l'opportunité.
+        Les workflows doivent être publiés dans n8n pour que l'URL webhook/... réponde.
+    -->
+
+    <!-- Règle 1 : une demande arrive par le formulaire /diagnostic → workflow 1 -->
+    <record id="automation_diagnostic_received" model="base.automation">
+        <field name="name">ReVive : diagnostic reçu</field>
+        <field name="model_id" ref="crm.model_crm_lead"/>
+        <field name="trigger">on_create</field>
+        <!-- Seul le formulaire /diagnostic remplit le modèle d'appareil -->
+        <field name="filter_domain">[('x_device_model_id', '!=', False)]</field>
+    </record>
+
+    <record id="action_webhook_diagnostic" model="ir.actions.server">
+        <field name="name">ReVive : envoyer la demande au workflow 1</field>
+        <field name="model_id" ref="crm.model_crm_lead"/>
+        <field name="usage">base_automation</field>
+        <field name="base_automation_id" ref="automation_diagnostic_received"/>
+        <field name="state">webhook</field>
+        <field name="webhook_url">http://n8n:5678/webhook/revive-diagnostic</field>
+    </record>
+
+    <!-- Règle 2 : un appareil de reconditionnement est terminé ou déclaré irréparable → workflow 2 -->
+    <record id="automation_refurbish_ready" model="base.automation">
+        <field name="name">ReVive : appareil à reconditionner</field>
+        <field name="model_id" ref="repair.model_repair_order"/>
+        <field name="trigger">on_create_or_write</field>
+        <field name="trigger_field_ids" eval="[(6, 0, [
+            ref('repair.field_repair_order__state'),
+            ref('revive_base.field_repair_order__x_irreparable'),
+        ])]"/>
+        <!-- Seulement les appareils de ReVive (reconditionnement), jamais ceux des clients -->
+        <field name="filter_pre_domain">[('x_intervention_type', '=', 'refurbish'), ('state', '!=', 'done'), ('x_irreparable', '=', False)]</field>
+        <field name="filter_domain">[('x_intervention_type', '=', 'refurbish'), '|', ('state', '=', 'done'), ('x_irreparable', '=', True)]</field>
+    </record>
+
+    <record id="action_webhook_refurbish" model="ir.actions.server">
+        <field name="name">ReVive : envoyer l'appareil au workflow 2</field>
+        <field name="model_id" ref="repair.model_repair_order"/>
+        <field name="usage">base_automation</field>
+        <field name="base_automation_id" ref="automation_refurbish_ready"/>
+        <field name="state">webhook</field>
+        <field name="webhook_url">http://n8n:5678/webhook/revive-refurbish</field>
+        <!-- Données attendues par le workflow 2 (en plus de _id et _model) -->
+        <field name="webhook_field_ids" eval="[(6, 0, [
+            ref('revive_base.field_repair_order__x_irreparable'),
+            ref('repair.field_repair_order__lot_id'),
+        ])]"/>
+    </record>
+</odoo>
