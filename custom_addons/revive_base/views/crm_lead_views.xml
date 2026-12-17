@@ -7,6 +7,7 @@
         <field name="arch" type="xml">
             <xpath expr="//field[@name='email_from']" position="after">
                 <field name="x_device_model_id"/>
+                <field name="x_device_age"/>
             </xpath>
         </field>
     </record>
