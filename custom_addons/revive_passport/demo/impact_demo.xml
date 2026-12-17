@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Tâche 25 : passeports de démonstration pour le tableau de bord d'impact.
+        Chaque numéro de série crée son passeport (tâche 18) ; les événements donnent
+        l'historique et la date de sauvetage, puis l'état et le grade sont posés à la fin.
+        5 appareils sauvés (vendus, en vente ou rendus), 1 donneur, 1 en atelier.
+    -->
+    <record id="demo_lot_a54" model="stock.lot">
+        <field name="name">DEMO-A54-001</field>
+        <field name="product_id" model="product.product" search="[('product_tmpl_id', '=', ref('revive_base.device_galaxy_a54'))]"/>
+    </record>
+    <record id="demo_lot_ip12" model="stock.lot">
+        <field name="name">DEMO-IP12-001</field>
+        <field name="product_id" model="product.product" search="[('product_tmpl_id', '=', ref('revive_base.device_iphone_12'))]"/>
+    </record>
+    <record id="demo_lot_t480" model="stock.lot">
+        <field name="name">DEMO-T480-001</field>
+        <field name="product_id" model="product.product" search="[('product_tmpl_id', '=', ref('revive_base.device_thinkpad_t480'))]"/>
+    </record>
+    <record id="demo_lot_ipad" model="stock.lot">
+        <field name="name">DEMO-IPAD-001</field>
+        <field name="product_id" model="product.product" search="[('product_tmpl_id', '=', ref('revive_base.device_ipad_9'))]"/>
+    </record>
+    <record id="demo_lot_hp840" model="stock.lot">
+        <field name="name">DEMO-HP840-001</field>
+        <field name="product_id" model="product.product" search="[('product_tmpl_id', '=', ref('revive_base.device_hp_840'))]"/>
+    </record>
+    <record id="demo_lot_redmi" model="stock.lot">
+        <field name="name">DEMO-REDMI-001</field>
+        <field name="product_id" model="product.product" search="[('product_tmpl_id', '=', ref('revive_base.device_redmi_note_12'))]"/>
+    </record>
+    <record id="demo_lot_taba8" model="stock.lot">
+        <field name="name">DEMO-TABA8-001</field>
+        <field name="product_id" model="product.product" search="[('product_tmpl_id', '=', ref('revive_base.device_tab_a8'))]"/>
+    </record>
+    <record id="demo_event_a54_1" model="revive.passport.event">
+        <field name="passport_id" model="revive.passport" search="[('lot_id', '=', ref('demo_lot_a54'))]"/>
+        <field name="event_type">buyback</field>
+        <field name="date">2026-09-02 10:00:00</field>
+        <field name="description">Appareil racheté par ReVive</field>
+        <field name="partner_id" ref="revive_base.client_test_1"/>
+    </record>
+    <record id="demo_event_a54_2" model="revive.passport.event">
+        <field name="passport_id" model="revive.passport" search="[('lot_id', '=', ref('demo_lot_a54'))]"/>
+        <field name="event_type">repair</field>
+        <field name="date">2026-09-05 15:00:00</field>
+        <field name="description">Pièces remplacées : Écran Galaxy A54</field>
+        <field name="part_ids" eval="[(6, 0, [ref('revive_base.part_screen_a54')])]"/>
+    </record>
+    <record id="demo_event_a54_3" model="revive.passport.event">
+        <field name="passport_id" model="revive.passport" search="[('lot_id', '=', ref('demo_lot_a54'))]"/>
+        <field name="event_type">resale</field>
+        <field name="date">2026-09-06 09:00:00</field>
+        <field name="description">Remis en vente : Samsung Galaxy A54 reconditionné</field>
+    </record>
+    <record id="demo_event_ip12_1" model="revive.passport.event">
+        <field name="passport_id" model="revive.passport" search="[('lot_id', '=', ref('demo_lot_ip12'))]"/>
+        <field name="event_type">buyback</field>
+        <field name="date">2026-10-08 11:00:00</field>
+        <field name="description">Appareil racheté par ReVive</field>
+        <field name="partner_id" ref="revive_base.client_test_2"/>
+    </record>
+    <record id="demo_event_ip12_2" model="revive.passport.event">
+        <field name="passport_id" model="revive.passport" search="[('lot_id', '=', ref('demo_lot_ip12'))]"/>
+        <field name="event_type">repair</field>
+        <field name="date">2026-10-12 16:30:00</field>
+        <field name="description">Pièces remplacées : Batterie iPhone 12</field>
+        <field name="part_ids" eval="[(6, 0, [ref('revive_base.part_batt_ip12')])]"/>
+    </record>
+    <record id="demo_event_ip12_3" model="revive.passport.event">
+        <field name="passport_id" model="revive.passport" search="[('lot_id', '=', ref('demo_lot_ip12'))]"/>
+        <field name="event_type">resale</field>
+        <field name="date">2026-10-13 09:00:00</field>
+        <field name="description">Remis en vente : iPhone 12 reconditionné</field>
+    </record>
+    <record id="demo_event_t480_1" model="revive.passport.event">
+        <field name="passport_id" model="revive.passport" search="[('lot_id', '=', ref('demo_lot_t480'))]"/>
+        <field name="event_type">buyback</field>
+        <field name="date">2026-11-03 10:00:00</field>
+        <field name="description">Appareil racheté par ReVive</field>
+        <field name="partner_id" ref="revive_base.client_test_1"/>
+    </record>
+    <record id="demo_event_t480_2" model="revive.passport.event">
+        <field name="passport_id" model="revive.passport" search="[('lot_id', '=', ref('demo_lot_t480'))]"/>
+        <field name="event_type">repair</field>
+        <field name="date">2026-11-06 14:00:00</field>
+        <field name="description">Pièces remplacées : Clavier ThinkPad T480, SSD 256 Go</field>
+        <field name="part_ids" eval="[(6, 0, [ref('revive_base.part_keyboard_t480'), ref('revive_base.part_ssd_256')])]"/>
+    </record>
+    <record id="demo_event_t480_3" model="revive.passport.event">
+        <field name="passport_id" model="revive.passport" search="[('lot_id', '=', ref('demo_lot_t480'))]"/>
+        <field name="event_type">resale</field>
+        <field name="date">2026-11-07 09:00:00</field>
+        <field name="description">Remis en vente : Lenovo ThinkPad T480 reconditionné</field>
+    </record>
+    <record id="demo_event_ipad_1" model="revive.passport.event">
+        <field name="passport_id" model="revive.passport" search="[('lot_id', '=', ref('demo_lot_ipad'))]"/>
+        <field name="event_type">repair</field>
+        <field name="date">2026-11-20 17:00:00</field>
+        <field name="description">Pièces remplacées : Écran iPad 9</field>
+        <field name="part_ids" eval="[(6, 0, [ref('revive_base.part_screen_ipad')])]"/>
+        <field name="partner_id" ref="revive_base.client_test_2"/>
+    </record>
+    <record id="demo_event_hp840_1" model="revive.passport.event">
+        <field name="passport_id" model="revive.passport" search="[('lot_id', '=', ref('demo_lot_hp840'))]"/>
+        <field name="event_type">buyback</field>
+        <field name="date">2026-12-01 10:00:00</field>
+        <field name="description">Appareil racheté par ReVive</field>
+        <field name="partner_id" ref="revive_base.client_test_2"/>
+    </record>
+    <record id="demo_event_hp840_2" model="revive.passport.event">
+        <field name="passport_id" model="revive.passport" search="[('lot_id', '=', ref('demo_lot_hp840'))]"/>
+        <field name="event_type">repair</field>
+        <field name="date">2026-12-04 15:00:00</field>
+        <field name="description">Pièces remplacées : RAM 8 Go DDR4</field>
+        <field name="part_ids" eval="[(6, 0, [ref('revive_base.part_ram_8')])]"/>
+    </record>
+    <record id="demo_event_hp840_3" model="revive.passport.event">
+        <field name="passport_id" model="revive.passport" search="[('lot_id', '=', ref('demo_lot_hp840'))]"/>
+        <field name="event_type">resale</field>
+        <field name="date">2026-12-05 09:00:00</field>
+        <field name="description">Remis en vente : HP EliteBook 840 G6 reconditionné</field>
+    </record>
+    <record id="demo_event_redmi_1" model="revive.passport.event">
+        <field name="passport_id" model="revive.passport" search="[('lot_id', '=', ref('demo_lot_redmi'))]"/>
+        <field name="event_type">buyback</field>
+        <field name="date">2026-12-08 10:00:00</field>
+        <field name="description">Appareil racheté par ReVive</field>
+        <field name="partner_id" ref="revive_base.client_test_1"/>
+    </record>
+    <record id="demo_event_redmi_2" model="revive.passport.event">
+        <field name="passport_id" model="revive.passport" search="[('lot_id', '=', ref('demo_lot_redmi'))]"/>
+        <field name="event_type">donor</field>
+        <field name="date">2026-12-10 11:00:00</field>
+        <field name="description">Appareil irréparable : ses pièces servent à réparer d'autres appareils</field>
+    </record>
+    <record id="demo_event_taba8_1" model="revive.passport.event">
+        <field name="passport_id" model="revive.passport" search="[('lot_id', '=', ref('demo_lot_taba8'))]"/>
+        <field name="event_type">buyback</field>
+        <field name="date">2026-12-14 10:00:00</field>
+        <field name="description">Appareil racheté par ReVive</field>
+        <field name="partner_id" ref="revive_base.client_test_2"/>
+    </record>
+    <function model="revive.passport" name="write">
+        <value model="revive.passport" search="[('lot_id', '=', ref('demo_lot_a54'))]"/>
+        <value eval="{'state': 'sold', 'battery_health': 92, 'grade': 'A'}"/>
+    </function>
+    <function model="revive.passport" name="write">
+        <value model="revive.passport" search="[('lot_id', '=', ref('demo_lot_ip12'))]"/>
+        <value eval="{'state': 'for_sale', 'battery_health': 85, 'grade': 'B'}"/>
+    </function>
+    <function model="revive.passport" name="write">
+        <value model="revive.passport" search="[('lot_id', '=', ref('demo_lot_t480'))]"/>
+        <value eval="{'state': 'for_sale', 'battery_health': 90, 'grade': 'A'}"/>
+    </function>
+    <function model="revive.passport" name="write">
+        <value model="revive.passport" search="[('lot_id', '=', ref('demo_lot_ipad'))]"/>
+        <value eval="{'state': 'returned', 'battery_health': 0}"/>
+    </function>
+    <function model="revive.passport" name="write">
+        <value model="revive.passport" search="[('lot_id', '=', ref('demo_lot_hp840'))]"/>
+        <value eval="{'state': 'sold', 'battery_health': 81, 'grade': 'B'}"/>
+    </function>
+    <function model="revive.passport" name="write">
+        <value model="revive.passport" search="[('lot_id', '=', ref('demo_lot_redmi'))]"/>
+        <value eval="{'state': 'donor', 'battery_health': 40, 'grade': 'C'}"/>
+    </function>
+    <function model="revive.passport" name="write">
+        <value model="revive.passport" search="[('lot_id', '=', ref('demo_lot_taba8'))]"/>
+        <value eval="{'state': 'in_repair', 'battery_health': 0}"/>
+    </function>
+</odoo>
