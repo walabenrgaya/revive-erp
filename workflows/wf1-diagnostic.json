@@ -1,0 +1,462 @@
+{
+  "name": "WF1 - Diagnostic IA",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "revive-diagnostic",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "e93a75f6-b384-48d4-a183-3c652148246a",
+      "name": "Webhook",
+      "webhookId": "b1b22cf6-ee45-496f-872a-a1855909cf71"
+    },
+    {
+      "parameters": {
+        "authentication": "odooApi",
+        "resource": "custom",
+        "customResource": {
+          "__rl": true,
+          "value": "ir.attachment",
+          "mode": "id"
+        },
+        "options": {
+          "fieldsList": "name,mimetype,datas"
+        },
+        "filters": {
+          "filter": [
+            {
+              "fieldName": "res_model",
+              "value": "crm.lead"
+            },
+            {
+              "fieldName": "res_id",
+              "value": "={{ $('Webhook').first().json.body._id }}"
+            },
+            {
+              "fieldName": "mimetype",
+              "operator": "like",
+              "value": "image"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.odoo",
+      "typeVersion": 2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "e2a314ee-0d17-4e56-b430-1919eeee3c8b",
+      "name": "lire photo",
+      "credentials": {
+        "odooApi": {
+          "id": "gCBTDJLi6LMC0jaA",
+          "name": "Odoo account"
+        }
+      },
+      "onError": "continueErrorOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Transforme les photos base64 d'Odoo en images, dans un seul élément pour l'IA\nconst photos = $input.all().filter((item) => item.json.datas);\nif (photos.length === 0) {\n  throw new Error('Aucune photo jointe à cette opportunité');\n}\n\nconst binary = {};\nphotos.forEach((item, i) => {\n  binary[`photo_${i}`] = {\n    data: item.json.datas,\n    mimeType: item.json.mimetype,\n    fileName: item.json.name,\n  };\n});\n\nconst lead = $('Lire opportunité').first().json;\nreturn [{\n  json: {\n    lead_id: lead.id,\n    modele: lead.x_device_model_id ? lead.x_device_model_id[1] : 'non précisé',\n    description: String(lead.description || lead.name)\n      .replace(/<[^>]*>/g, ' ').replace(/\\s+/g, ' ').trim(),\n    nb_photos: photos.length,\n  },\n  binary,\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        0
+      ],
+      "id": "686e9c1b-214a-45ef-84fc-0e3a0b984b29",
+      "name": "Photos en binaire",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "authentication": "odooApi",
+        "resource": "custom",
+        "operation": "getAll",
+        "customResource": {
+          "__rl": true,
+          "value": "crm.lead",
+          "mode": "id"
+        },
+        "limit": 1,
+        "options": {
+          "fieldsList": "name,description,x_device_model_id"
+        },
+        "filters": {
+          "filter": [
+            {
+              "fieldName": "id",
+              "operator": "equal",
+              "value": "={{ $('Webhook').first().json.body._id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.odoo",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "8f3fe8a1-4f6b-4730-b2b6-b15798202233",
+      "name": "Lire opportunité",
+      "credentials": {
+        "odooApi": {
+          "id": "gCBTDJLi6LMC0jaA",
+          "name": "Odoo account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Modèle : {{ $json.modele }}\nDescription du client : {{ $json.description }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "Tu es un technicien expert en réparation d'appareils électroniques\n(smartphones, ordinateurs portables, tablettes) pour l'atelier ReVive.\n\nOn te donne des photos d'un appareil et la description de la panne par le client.\nAnalyse-les et réponds UNIQUEMENT avec un objet JSON, sans texte autour.\n\nRègles :\n- \"panne\" : une phrase courte qui décrit la panne la plus probable\n  (écran cassé, batterie défaillante, connecteur de charge, dégât des eaux, autre).\n- \"pieces\" : uniquement des noms pris dans cette liste, recopiés exactement :\n  Écran Galaxy A54\n  Écran iPhone 12\n  Écran iPad 9\n  Batterie Galaxy A54\n  Batterie iPhone 12\n  Caméra arrière Galaxy A54\n  Clavier ThinkPad T480\n  Connecteur de charge USB-C\n  SSD 256 Go\n  RAM 8 Go DDR4\n  Choisis seulement une pièce compatible avec le modèle indiqué par le client.\n  Si aucune pièce ne correspond ou si tu hésites, renvoie une liste vide.\n- \"heures_main_oeuvre\" : un nombre réaliste entre 0.5 et 4.\n- \"etat_general\" : l'état de l'appareil SANS compter la pièce en panne :\n  \"bon\" : cadre et dos intacts, ou aucun autre dégât visible ;\n  \"moyen\" : rayures ou petits chocs sur le cadre ou le dos ;\n  \"mauvais\" : cadre tordu, dos brisé, traces de liquide ou plusieurs parties cassées.\n- \"confiance\" : un nombre entre 0 et 1.\n  Mets une valeur inférieure à 0.6 si les photos sont floues, sombres, ne montrent\n  pas l'appareil, ou si la description et les photos se contredisent.\n- N'invente jamais une panne que tu ne vois pas et que le client ne décrit pas.",
+          "passthroughBinaryImages": true
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        896,
+        0
+      ],
+      "id": "9c8c6cd4-8c8c-4af2-81ab-1b8de8f26f51",
+      "name": "Agent IA diagnostic",
+      "onError": "continueErrorOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-flash-lite-latest",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        896,
+        224
+      ],
+      "id": "34f4a1f5-f0de-4372-bdca-57b0f60cae47",
+      "name": "Gemini Flash Lite",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "hwecqLHb8hbueWiB",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"panne\": { \"type\": \"string\" },\n    \"pieces\": { \"type\": \"array\", \"items\": { \"type\": \"string\" } },\n    \"heures_main_oeuvre\": { \"type\": \"number\" },\n    \"etat_general\": { \"type\": \"string\", \"enum\": [\"bon\", \"moyen\", \"mauvais\"] },\n    \"confiance\": { \"type\": \"number\", \"minimum\": 0, \"maximum\": 1 }\n  },\n  \"required\": [\"panne\", \"pieces\", \"heures_main_oeuvre\", \"etat_general\", \"confiance\"]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1056,
+        224
+      ],
+      "id": "c10634e6-b7e1-4d8d-bcaf-0d3dda8cd61c",
+      "name": "Format JSON"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "324a03e3-0a48-4d5f-9728-f55c6dac4d41",
+              "leftValue": "={{ $json.output.confiance }}",
+              "rightValue": 0.6,
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1344,
+        0
+      ],
+      "id": "19507c40-aee4-4f32-805d-f2f5cdf58b6e",
+      "name": "Confiance < 0.6 ?"
+    },
+    {
+      "parameters": {
+        "authentication": "odooApi",
+        "resource": "custom",
+        "operation": "getAll",
+        "customResource": {
+          "__rl": true,
+          "value": "crm.stage",
+          "mode": "id"
+        },
+        "limit": 1,
+        "options": {
+          "fieldsList": "name"
+        },
+        "filters": {
+          "filter": [
+            {
+              "fieldName": "name",
+              "operator": "equal",
+              "value": "Diagnostic manuel"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.odoo",
+      "typeVersion": 2,
+      "position": [
+        1568,
+        448
+      ],
+      "id": "1e29c5b1-5f0a-4e28-b03a-a722466a3ce8",
+      "name": "Chercher étape manuelle",
+      "credentials": {
+        "odooApi": {
+          "id": "gCBTDJLi6LMC0jaA",
+          "name": "Odoo account"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b41aafa4-9a5e-4447-81f9-d9be2cb7b4fb",
+              "name": "stage_id",
+              "value": "={{ $json.id }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1792,
+        448
+      ],
+      "id": "eea10603-d5d8-4dbf-a1e0-ab697d0b1bc7",
+      "name": "Préparer étape"
+    },
+    {
+      "parameters": {
+        "authentication": "odooApi",
+        "resource": "custom",
+        "operation": "update",
+        "customResource": {
+          "__rl": true,
+          "value": "crm.lead",
+          "mode": "id"
+        },
+        "recordId": {
+          "__rl": true,
+          "value": "={{ $('Webhook').first().json.body._id }}",
+          "mode": "id"
+        },
+        "fieldsToSend": {
+          "mappingMode": "autoMapInputData",
+          "value": null,
+          "matchingColumns": [],
+          "schema": []
+        }
+      },
+      "type": "n8n-nodes-base.odoo",
+      "typeVersion": 2,
+      "position": [
+        2016,
+        448
+      ],
+      "id": "63341051-6ecb-4440-930f-346527de4f95",
+      "name": "Passer en Diagnostic manuel",
+      "credentials": {
+        "odooApi": {
+          "id": "gCBTDJLi6LMC0jaA",
+          "name": "Odoo account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Lire opportunité",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lire opportunité": {
+      "main": [
+        [
+          {
+            "node": "lire photo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Chercher étape manuelle",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "lire photo": {
+      "main": [
+        [
+          {
+            "node": "Photos en binaire",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Chercher étape manuelle",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Photos en binaire": {
+      "main": [
+        [
+          {
+            "node": "Agent IA diagnostic",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Chercher étape manuelle",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent IA diagnostic": {
+      "main": [
+        [
+          {
+            "node": "Confiance < 0.6 ?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Chercher étape manuelle",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Flash Lite": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agent IA diagnostic",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format JSON": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Agent IA diagnostic",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confiance < 0.6 ?": {
+      "main": [
+        [
+          {
+            "node": "Chercher étape manuelle",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Chercher étape manuelle": {
+      "main": [
+        [
+          {
+            "node": "Préparer étape",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Préparer étape": {
+      "main": [
+        [
+          {
+            "node": "Passer en Diagnostic manuel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "tags": []
+}
