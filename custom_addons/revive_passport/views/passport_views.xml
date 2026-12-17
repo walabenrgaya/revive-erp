@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <!-- ===== Passeport : liste ===== -->
     <record id="view_passport_list" model="ir.ui.view">
         <field name="name">revive.passport.list</field>
         <field name="model">revive.passport</field>
@@ -7,20 +8,157 @@
             <list>
                 <field name="name"/>
                 <field name="product_id"/>
+                <field name="category_id" optional="show"/>
                 <field name="grade"/>
                 <field name="battery_health"/>
-                <field name="state" widget="badge"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'in_repair'"
+                       decoration-success="state == 'for_sale'"
+                       decoration-muted="state in ('sold', 'returned')"
+                       decoration-warning="state == 'donor'"/>
             </list>
+        </field>
+    </record>
+
+    <!-- ===== Passeport : formulaire ===== -->
+    <record id="view_passport_form" model="ir.ui.view">
+        <field name="name">revive.passport.form</field>
+        <field name="model">revive.passport</field>
+        <field name="arch" type="xml">
+            <form string="Passeport produit">
+                <header>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="in_repair,for_sale,sold"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="lot_id"/>
+                        <h1><field name="lot_id"/></h1>
+                    </div>
+                    <group>
+                        <group string="Appareil">
+                            <field name="product_id"/>
+                            <field name="category_id"/>
+                            <field name="grade"/>
+                            <field name="battery_health"/>
+                        </group>
+                        <group string="Page publique">
+                            <field name="token" groups="revive_passport.group_revive_manager"/>
+                            <field name="qr_url" widget="url"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Historique" name="history">
+                            <field name="event_ids">
+                                <list editable="bottom">
+                                    <field name="date"/>
+                                    <field name="event_type"/>
+                                    <field name="description"/>
+                                    <field name="part_ids" widget="many2many_tags"/>
+                                    <field name="partner_id" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Impact" name="impact">
+                            <group>
+                                <field name="co2_saved_kg"/>
+                                <field name="waste_saved_kg"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ===== Passeport : recherche ===== -->
+    <record id="view_passport_search" model="ir.ui.view">
+        <field name="name">revive.passport.search</field>
+        <field name="model">revive.passport</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="product_id"/>
+                <field name="category_id"/>
+                <filter name="in_repair" string="En atelier" domain="[('state', '=', 'in_repair')]"/>
+                <filter name="for_sale" string="En vente" domain="[('state', '=', 'for_sale')]"/>
+                <filter name="sold" string="Vendus" domain="[('state', '=', 'sold')]"/>
+                <filter name="donor" string="Donneurs" domain="[('state', '=', 'donor')]"/>
+                <filter name="returned" string="Rendus au client" domain="[('state', '=', 'returned')]"/>
+                <separator/>
+                <filter name="grade_a" string="Grade A" domain="[('grade', '=', 'A')]"/>
+                <filter name="grade_b" string="Grade B" domain="[('grade', '=', 'B')]"/>
+                <filter name="grade_c" string="Grade C" domain="[('grade', '=', 'C')]"/>
+                <group>
+                    <filter name="group_category" string="Catégorie" context="{'group_by': 'category_id'}"/>
+                    <filter name="group_state" string="État" context="{'group_by': 'state'}"/>
+                    <filter name="group_grade" string="Grade" context="{'group_by': 'grade'}"/>
+                </group>
+            </search>
         </field>
     </record>
 
     <record id="action_passport" model="ir.actions.act_window">
         <field name="name">Passeports</field>
         <field name="res_model">revive.passport</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_passport_search"/>
+    </record>
+
+    <!-- ===== Catégories d'appareils ===== -->
+    <record id="view_device_category_list" model="ir.ui.view">
+        <field name="name">revive.device.category.list</field>
+        <field name="model">revive.device.category</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="name"/>
+                <field name="co2_saved_kg"/>
+                <field name="waste_saved_kg"/>
+                <field name="source"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_device_category" model="ir.actions.act_window">
+        <field name="name">Catégories d'appareils</field>
+        <field name="res_model">revive.device.category</field>
         <field name="view_mode">list</field>
     </record>
 
-    <menuitem id="menu_revive_root" name="ReVive" sequence="50"/>
+    <!-- ===== Menus ===== -->
+    <menuitem id="menu_revive_root" name="ReVive" sequence="50"
+              groups="revive_passport.group_revive_technician"/>
     <menuitem id="menu_passport" name="Passeports"
               parent="menu_revive_root" action="action_passport" sequence="10"/>
+    <menuitem id="menu_device_category" name="Catégories d'appareils"
+              parent="menu_revive_root" action="action_device_category" sequence="20"/>
+
+    <!-- ===== Boutons intelligents « Passeport » ===== -->
+    <record id="view_stock_lot_form_passport" model="ir.ui.view">
+        <field name="name">stock.lot.form.passport</field>
+        <field name="model">stock.lot</field>
+        <field name="inherit_id" ref="stock.view_production_lot_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <field name="x_passport_id" invisible="1"/>
+                <button name="action_open_passport" type="object"
+                        class="oe_stat_button" icon="fa-id-card"
+                        string="Passeport" invisible="not x_passport_id"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_repair_order_form_passport" model="ir.ui.view">
+        <field name="name">repair.order.form.passport</field>
+        <field name="model">repair.order</field>
+        <field name="inherit_id" ref="repair.view_repair_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <field name="x_passport_id" invisible="1"/>
+                <button name="action_open_passport" type="object"
+                        class="oe_stat_button" icon="fa-id-card"
+                        string="Passeport" invisible="not x_passport_id"/>
+            </xpath>
+        </field>
+    </record>
 </odoo>
