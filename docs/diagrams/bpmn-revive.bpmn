@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_ReVive" targetNamespace="http://revive.local/bpmn" exporter="ReVive (Groupe 5)" exporterVersion="1.0">
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_ReVive" targetNamespace="http://revive.local/bpmn" exporter="ReVive (Groupe 5)" exporterVersion="1.1">
   <bpmn:collaboration id="Collab_ReVive">
     <bpmn:participant id="Pool_ReVive" name="ReVive : diagnostic, décision et reconditionnement" processRef="Process_ReVive"/>
   </bpmn:collaboration>
@@ -16,6 +16,7 @@
         <bpmn:flowNodeRef>T_rule2</bpmn:flowNodeRef>
       </bpmn:lane>
       <bpmn:lane id="Lane_N8N" name="n8n (agent IA)">
+        <bpmn:flowNodeRef>T_read</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>T_ai</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>G_conf</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>T_cost</bpmn:flowNodeRef>
@@ -23,10 +24,17 @@
         <bpmn:flowNodeRef>T_quote</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>T_offer</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>G_join1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_save</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>T_mail</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_note_mail</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_setManual</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>G_token</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>E_invalid</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>T_confirm</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G_par</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>E_merci</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_note_conf</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>E_error</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>T_passport</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>G_irrep</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>T_price</bpmn:flowNodeRef>
@@ -35,6 +43,12 @@
         <bpmn:flowNodeRef>G_join3</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>T_points</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>E_end</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B_ai</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B_cost</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B_quote</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B_offer</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B_mail</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B_confirm</bpmn:flowNodeRef>
       </bpmn:lane>
       <bpmn:lane id="Lane_Atelier" name="Atelier (technicien, stock)">
         <bpmn:flowNodeRef>T_manual</bpmn:flowNodeRef>
@@ -65,24 +79,21 @@
       <bpmn:incoming>Flow_3</bpmn:incoming>
       <bpmn:outgoing>Flow_4</bpmn:outgoing>
     </bpmn:serviceTask>
-    <bpmn:serviceTask id="T_ai" name="Diagnostic IA des photos (Gemini) : panne, pièces, heures, état, confiance">
+    <bpmn:serviceTask id="T_read" name="Lire l'opportunité et ses photos dans Odoo">
       <bpmn:incoming>Flow_4</bpmn:incoming>
       <bpmn:outgoing>Flow_5</bpmn:outgoing>
     </bpmn:serviceTask>
-    <bpmn:exclusiveGateway id="G_conf" name="Confiance ≥ 0,6 et pièces trouvées ?">
+    <bpmn:serviceTask id="T_ai" name="Diagnostic IA des photos (Gemini) : panne, pièces, heures, état, confiance">
       <bpmn:incoming>Flow_5</bpmn:incoming>
       <bpmn:outgoing>Flow_6</bpmn:outgoing>
-      <bpmn:outgoing>Flow_7</bpmn:outgoing>
-    </bpmn:exclusiveGateway>
-    <bpmn:userTask id="T_manual" name="Diagnostic manuel par un technicien">
-      <bpmn:incoming>Flow_7</bpmn:incoming>
-      <bpmn:outgoing>Flow_8</bpmn:outgoing>
-    </bpmn:userTask>
-    <bpmn:endEvent id="E_manual" name="Traité à la main">
-      <bpmn:incoming>Flow_8</bpmn:incoming>
-    </bpmn:endEvent>
-    <bpmn:serviceTask id="T_cost" name="Calculer le coût (pièces + main-d'œuvre) et le ratio coût / valeur">
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="G_conf" name="Confiance ≥ 0,6 et pièces trouvées ?">
       <bpmn:incoming>Flow_6</bpmn:incoming>
+      <bpmn:outgoing>Flow_7</bpmn:outgoing>
+      <bpmn:outgoing>Flow_8</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="T_cost" name="Calculer le coût (pièces + main-d'œuvre) et le ratio coût / valeur">
+      <bpmn:incoming>Flow_7</bpmn:incoming>
       <bpmn:outgoing>Flow_9</bpmn:outgoing>
     </bpmn:serviceTask>
     <bpmn:exclusiveGateway id="G_ratio" name="Coût &lt; 50 % de la valeur ?">
@@ -103,221 +114,336 @@
       <bpmn:incoming>Flow_13</bpmn:incoming>
       <bpmn:outgoing>Flow_14</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:serviceTask id="T_mail" name="Rédiger (IA) et envoyer l'e-mail avec le lien « J'accepte »">
+    <bpmn:serviceTask id="T_save" name="Enregistrer le jeton, le diagnostic IA, le revenu attendu et l'étape « Devis envoyé »">
       <bpmn:incoming>Flow_14</bpmn:incoming>
       <bpmn:outgoing>Flow_15</bpmn:outgoing>
     </bpmn:serviceTask>
-    <bpmn:userTask id="T_accept" name="Cliquer sur « J'accepte »">
+    <bpmn:serviceTask id="T_mail" name="Rédiger (IA) et envoyer l'e-mail avec le lien « J'accepte »">
       <bpmn:incoming>Flow_15</bpmn:incoming>
       <bpmn:outgoing>Flow_16</bpmn:outgoing>
-    </bpmn:userTask>
-    <bpmn:exclusiveGateway id="G_token" name="Jeton valide ?">
-      <bpmn:incoming>Flow_16</bpmn:incoming>
-      <bpmn:outgoing>Flow_17</bpmn:outgoing>
-      <bpmn:outgoing>Flow_18</bpmn:outgoing>
-    </bpmn:exclusiveGateway>
-    <bpmn:endEvent id="E_invalid" name="Page « lien invalide »">
-      <bpmn:incoming>Flow_18</bpmn:incoming>
-    </bpmn:endEvent>
-    <bpmn:serviceTask id="T_confirm" name="Confirmer le devis ou le bon d'achat, étape « Accepté »">
-      <bpmn:incoming>Flow_17</bpmn:incoming>
-      <bpmn:outgoing>Flow_19</bpmn:outgoing>
     </bpmn:serviceTask>
-    <bpmn:exclusiveGateway id="G_type" name="Réparation ou rachat ?">
-      <bpmn:incoming>Flow_19</bpmn:incoming>
-      <bpmn:outgoing>Flow_20</bpmn:outgoing>
-      <bpmn:outgoing>Flow_21</bpmn:outgoing>
-    </bpmn:exclusiveGateway>
-    <bpmn:userTask id="T_repair" name="Réparer l'appareil du client">
-      <bpmn:incoming>Flow_20</bpmn:incoming>
-      <bpmn:outgoing>Flow_22</bpmn:outgoing>
-    </bpmn:userTask>
-    <bpmn:endEvent id="E_repair" name="Appareil rendu au client">
-      <bpmn:incoming>Flow_22</bpmn:incoming>
-    </bpmn:endEvent>
-    <bpmn:userTask id="T_receive" name="Réceptionner l'appareil racheté (passeport, événement rachat, ordre de reconditionnement)">
+    <bpmn:serviceTask id="T_note_mail" name="Ajouter une note sur l'opportunité (devis ou offre déjà créé)">
       <bpmn:incoming>Flow_21</bpmn:incoming>
+      <bpmn:outgoing>Flow_22</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="T_setManual" name="Passer l'opportunité en « Diagnostic manuel »">
+      <bpmn:incoming>Flow_8</bpmn:incoming>
+      <bpmn:incoming>Flow_17</bpmn:incoming>
+      <bpmn:incoming>Flow_18</bpmn:incoming>
+      <bpmn:incoming>Flow_19</bpmn:incoming>
+      <bpmn:incoming>Flow_20</bpmn:incoming>
+      <bpmn:incoming>Flow_22</bpmn:incoming>
       <bpmn:outgoing>Flow_23</bpmn:outgoing>
-    </bpmn:userTask>
-    <bpmn:userTask id="T_refurb" name="Reconditionner l'appareil">
+    </bpmn:serviceTask>
+    <bpmn:userTask id="T_manual" name="Diagnostic manuel par un technicien">
       <bpmn:incoming>Flow_23</bpmn:incoming>
       <bpmn:outgoing>Flow_24</bpmn:outgoing>
     </bpmn:userTask>
-    <bpmn:exclusiveGateway id="G_fixable" name="Réparable ?">
+    <bpmn:endEvent id="E_manual" name="Traité à la main">
       <bpmn:incoming>Flow_24</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:userTask id="T_accept" name="Cliquer sur « J'accepte »">
+      <bpmn:incoming>Flow_16</bpmn:incoming>
       <bpmn:outgoing>Flow_25</bpmn:outgoing>
-      <bpmn:outgoing>Flow_26</bpmn:outgoing>
-    </bpmn:exclusiveGateway>
-    <bpmn:userTask id="T_done" name="Terminer l'ordre (grade, batterie)">
-      <bpmn:incoming>Flow_25</bpmn:incoming>
-      <bpmn:outgoing>Flow_27</bpmn:outgoing>
     </bpmn:userTask>
-    <bpmn:userTask id="T_irrep" name="Cocher « irréparable »">
+    <bpmn:exclusiveGateway id="G_token" name="Jeton valide ?">
+      <bpmn:incoming>Flow_25</bpmn:incoming>
+      <bpmn:outgoing>Flow_26</bpmn:outgoing>
+      <bpmn:outgoing>Flow_27</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="E_invalid" name="Page « lien invalide »">
+      <bpmn:incoming>Flow_27</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="T_confirm" name="Confirmer le devis ou le bon d'achat, étape « Accepté », vider le jeton">
       <bpmn:incoming>Flow_26</bpmn:incoming>
       <bpmn:outgoing>Flow_28</bpmn:outgoing>
-    </bpmn:userTask>
-    <bpmn:exclusiveGateway id="G_join2" name="">
-      <bpmn:incoming>Flow_27</bpmn:incoming>
+    </bpmn:serviceTask>
+    <bpmn:parallelGateway id="G_par" name="">
       <bpmn:incoming>Flow_28</bpmn:incoming>
       <bpmn:outgoing>Flow_29</bpmn:outgoing>
-    </bpmn:exclusiveGateway>
-    <bpmn:serviceTask id="T_rule2" name="Règle « Appareil à reconditionner » : webhook revive-refurbish">
-      <bpmn:incoming>Flow_29</bpmn:incoming>
       <bpmn:outgoing>Flow_30</bpmn:outgoing>
-    </bpmn:serviceTask>
-    <bpmn:serviceTask id="T_passport" name="Lire l'ordre et le passeport (get_passport_data)">
-      <bpmn:incoming>Flow_30</bpmn:incoming>
-      <bpmn:outgoing>Flow_31</bpmn:outgoing>
-    </bpmn:serviceTask>
-    <bpmn:exclusiveGateway id="G_irrep" name="Terminé ou irréparable ?">
+    </bpmn:parallelGateway>
+    <bpmn:endEvent id="E_merci" name="Page « Merci, votre demande est confirmée »">
+      <bpmn:incoming>Flow_29</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="T_note_conf" name="Ajouter une note pour le technicien">
       <bpmn:incoming>Flow_31</bpmn:incoming>
       <bpmn:outgoing>Flow_32</bpmn:outgoing>
-      <bpmn:outgoing>Flow_33</bpmn:outgoing>
-    </bpmn:exclusiveGateway>
-    <bpmn:serviceTask id="T_price" name="Prix IA borné entre 40 et 85 % de la valeur, fiche produit IA">
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="E_error" name="Page « Une erreur est survenue »">
       <bpmn:incoming>Flow_32</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="G_type" name="Réparation ou rachat ?">
+      <bpmn:incoming>Flow_30</bpmn:incoming>
+      <bpmn:outgoing>Flow_33</bpmn:outgoing>
       <bpmn:outgoing>Flow_34</bpmn:outgoing>
-    </bpmn:serviceTask>
-    <bpmn:serviceTask id="T_publish" name="Publier le produit avec QR code, passeport « en vente »">
-      <bpmn:incoming>Flow_34</bpmn:incoming>
-      <bpmn:outgoing>Flow_35</bpmn:outgoing>
-    </bpmn:serviceTask>
-    <bpmn:serviceTask id="T_donor" name="Ajouter les pièces récupérables au stock, passeport « donneur »">
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="T_repair" name="Réparer l'appareil du client">
       <bpmn:incoming>Flow_33</bpmn:incoming>
-      <bpmn:outgoing>Flow_36</bpmn:outgoing>
-    </bpmn:serviceTask>
-    <bpmn:exclusiveGateway id="G_join3" name="">
+      <bpmn:outgoing>Flow_35</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="E_repair" name="Appareil rendu au client">
       <bpmn:incoming>Flow_35</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:userTask id="T_receive" name="Réceptionner l'appareil racheté (passeport, événement rachat, ordre de reconditionnement)">
+      <bpmn:incoming>Flow_34</bpmn:incoming>
+      <bpmn:outgoing>Flow_36</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="T_refurb" name="Reconditionner l'appareil">
       <bpmn:incoming>Flow_36</bpmn:incoming>
       <bpmn:outgoing>Flow_37</bpmn:outgoing>
-    </bpmn:exclusiveGateway>
-    <bpmn:serviceTask id="T_points" name="Créditer les points du vendeur (100 rachat, 30 recyclage)">
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="G_fixable" name="Réparable ?">
       <bpmn:incoming>Flow_37</bpmn:incoming>
       <bpmn:outgoing>Flow_38</bpmn:outgoing>
+      <bpmn:outgoing>Flow_39</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="T_done" name="Terminer l'ordre (grade, batterie)">
+      <bpmn:incoming>Flow_38</bpmn:incoming>
+      <bpmn:outgoing>Flow_40</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="T_irrep" name="Cocher « irréparable »">
+      <bpmn:incoming>Flow_39</bpmn:incoming>
+      <bpmn:outgoing>Flow_41</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="G_join2" name="">
+      <bpmn:incoming>Flow_40</bpmn:incoming>
+      <bpmn:incoming>Flow_41</bpmn:incoming>
+      <bpmn:outgoing>Flow_42</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="T_rule2" name="Règle « Appareil à reconditionner » : webhook revive-refurbish">
+      <bpmn:incoming>Flow_42</bpmn:incoming>
+      <bpmn:outgoing>Flow_43</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="T_passport" name="Lire l'ordre et le passeport (get_passport_data)">
+      <bpmn:incoming>Flow_43</bpmn:incoming>
+      <bpmn:outgoing>Flow_44</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="G_irrep" name="Terminé ou irréparable ?">
+      <bpmn:incoming>Flow_44</bpmn:incoming>
+      <bpmn:outgoing>Flow_45</bpmn:outgoing>
+      <bpmn:outgoing>Flow_46</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="T_price" name="Prix IA borné entre 40 et 85 % de la valeur, fiche produit IA">
+      <bpmn:incoming>Flow_45</bpmn:incoming>
+      <bpmn:outgoing>Flow_47</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="T_publish" name="Publier le produit avec QR code, passeport « en vente »">
+      <bpmn:incoming>Flow_47</bpmn:incoming>
+      <bpmn:outgoing>Flow_48</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="T_donor" name="Ajouter les pièces récupérables au stock, passeport « donneur »">
+      <bpmn:incoming>Flow_46</bpmn:incoming>
+      <bpmn:outgoing>Flow_49</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="G_join3" name="">
+      <bpmn:incoming>Flow_48</bpmn:incoming>
+      <bpmn:incoming>Flow_49</bpmn:incoming>
+      <bpmn:outgoing>Flow_50</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="T_points" name="Créditer les points du vendeur (100 rachat, 30 recyclage)">
+      <bpmn:incoming>Flow_50</bpmn:incoming>
+      <bpmn:outgoing>Flow_51</bpmn:outgoing>
     </bpmn:serviceTask>
     <bpmn:endEvent id="E_end" name="Produit en vente ou pièces en stock">
-      <bpmn:incoming>Flow_38</bpmn:incoming>
+      <bpmn:incoming>Flow_51</bpmn:incoming>
     </bpmn:endEvent>
+    <bpmn:boundaryEvent id="B_ai" name="Erreur IA ou Odoo" attachedToRef="T_ai">
+      <bpmn:outgoing>Flow_17</bpmn:outgoing>
+      <bpmn:errorEventDefinition id="B_ai_err"/>
+    </bpmn:boundaryEvent>
+    <bpmn:boundaryEvent id="B_cost" name="Erreur Odoo" attachedToRef="T_cost">
+      <bpmn:outgoing>Flow_18</bpmn:outgoing>
+      <bpmn:errorEventDefinition id="B_cost_err"/>
+    </bpmn:boundaryEvent>
+    <bpmn:boundaryEvent id="B_quote" name="Erreur Odoo" attachedToRef="T_quote">
+      <bpmn:outgoing>Flow_19</bpmn:outgoing>
+      <bpmn:errorEventDefinition id="B_quote_err"/>
+    </bpmn:boundaryEvent>
+    <bpmn:boundaryEvent id="B_offer" name="Erreur Odoo" attachedToRef="T_offer">
+      <bpmn:outgoing>Flow_20</bpmn:outgoing>
+      <bpmn:errorEventDefinition id="B_offer_err"/>
+    </bpmn:boundaryEvent>
+    <bpmn:boundaryEvent id="B_mail" name="Échec de l'e-mail" attachedToRef="T_mail">
+      <bpmn:outgoing>Flow_21</bpmn:outgoing>
+      <bpmn:errorEventDefinition id="B_mail_err"/>
+    </bpmn:boundaryEvent>
+    <bpmn:boundaryEvent id="B_confirm" name="Échec de la confirmation" attachedToRef="T_confirm">
+      <bpmn:outgoing>Flow_31</bpmn:outgoing>
+      <bpmn:errorEventDefinition id="B_confirm_err"/>
+    </bpmn:boundaryEvent>
     <bpmn:sequenceFlow id="Flow_1" sourceRef="Start" targetRef="T_form"/>
     <bpmn:sequenceFlow id="Flow_2" sourceRef="T_form" targetRef="T_lead"/>
     <bpmn:sequenceFlow id="Flow_3" sourceRef="T_lead" targetRef="T_rule1"/>
-    <bpmn:sequenceFlow id="Flow_4" sourceRef="T_rule1" targetRef="T_ai"/>
-    <bpmn:sequenceFlow id="Flow_5" sourceRef="T_ai" targetRef="G_conf"/>
-    <bpmn:sequenceFlow id="Flow_6" name="oui" sourceRef="G_conf" targetRef="T_cost"/>
-    <bpmn:sequenceFlow id="Flow_7" name="non" sourceRef="G_conf" targetRef="T_manual"/>
-    <bpmn:sequenceFlow id="Flow_8" sourceRef="T_manual" targetRef="E_manual"/>
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="T_rule1" targetRef="T_read"/>
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="T_read" targetRef="T_ai"/>
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="T_ai" targetRef="G_conf"/>
+    <bpmn:sequenceFlow id="Flow_7" name="oui" sourceRef="G_conf" targetRef="T_cost"/>
+    <bpmn:sequenceFlow id="Flow_8" name="non" sourceRef="G_conf" targetRef="T_setManual"/>
     <bpmn:sequenceFlow id="Flow_9" sourceRef="T_cost" targetRef="G_ratio"/>
     <bpmn:sequenceFlow id="Flow_10" name="oui : réparation" sourceRef="G_ratio" targetRef="T_quote"/>
     <bpmn:sequenceFlow id="Flow_11" name="non : rachat" sourceRef="G_ratio" targetRef="T_offer"/>
     <bpmn:sequenceFlow id="Flow_12" sourceRef="T_quote" targetRef="G_join1"/>
     <bpmn:sequenceFlow id="Flow_13" sourceRef="T_offer" targetRef="G_join1"/>
-    <bpmn:sequenceFlow id="Flow_14" sourceRef="G_join1" targetRef="T_mail"/>
-    <bpmn:sequenceFlow id="Flow_15" sourceRef="T_mail" targetRef="T_accept"/>
-    <bpmn:sequenceFlow id="Flow_16" sourceRef="T_accept" targetRef="G_token"/>
-    <bpmn:sequenceFlow id="Flow_17" name="oui" sourceRef="G_token" targetRef="T_confirm"/>
-    <bpmn:sequenceFlow id="Flow_18" name="non" sourceRef="G_token" targetRef="E_invalid"/>
-    <bpmn:sequenceFlow id="Flow_19" sourceRef="T_confirm" targetRef="G_type"/>
-    <bpmn:sequenceFlow id="Flow_20" name="réparation" sourceRef="G_type" targetRef="T_repair"/>
-    <bpmn:sequenceFlow id="Flow_21" name="rachat" sourceRef="G_type" targetRef="T_receive"/>
-    <bpmn:sequenceFlow id="Flow_22" sourceRef="T_repair" targetRef="E_repair"/>
-    <bpmn:sequenceFlow id="Flow_23" sourceRef="T_receive" targetRef="T_refurb"/>
-    <bpmn:sequenceFlow id="Flow_24" sourceRef="T_refurb" targetRef="G_fixable"/>
-    <bpmn:sequenceFlow id="Flow_25" name="oui" sourceRef="G_fixable" targetRef="T_done"/>
-    <bpmn:sequenceFlow id="Flow_26" name="non" sourceRef="G_fixable" targetRef="T_irrep"/>
-    <bpmn:sequenceFlow id="Flow_27" sourceRef="T_done" targetRef="G_join2"/>
-    <bpmn:sequenceFlow id="Flow_28" sourceRef="T_irrep" targetRef="G_join2"/>
-    <bpmn:sequenceFlow id="Flow_29" sourceRef="G_join2" targetRef="T_rule2"/>
-    <bpmn:sequenceFlow id="Flow_30" sourceRef="T_rule2" targetRef="T_passport"/>
-    <bpmn:sequenceFlow id="Flow_31" sourceRef="T_passport" targetRef="G_irrep"/>
-    <bpmn:sequenceFlow id="Flow_32" name="terminé" sourceRef="G_irrep" targetRef="T_price"/>
-    <bpmn:sequenceFlow id="Flow_33" name="irréparable" sourceRef="G_irrep" targetRef="T_donor"/>
-    <bpmn:sequenceFlow id="Flow_34" sourceRef="T_price" targetRef="T_publish"/>
-    <bpmn:sequenceFlow id="Flow_35" sourceRef="T_publish" targetRef="G_join3"/>
-    <bpmn:sequenceFlow id="Flow_36" sourceRef="T_donor" targetRef="G_join3"/>
-    <bpmn:sequenceFlow id="Flow_37" sourceRef="G_join3" targetRef="T_points"/>
-    <bpmn:sequenceFlow id="Flow_38" sourceRef="T_points" targetRef="E_end"/>
+    <bpmn:sequenceFlow id="Flow_14" sourceRef="G_join1" targetRef="T_save"/>
+    <bpmn:sequenceFlow id="Flow_15" sourceRef="T_save" targetRef="T_mail"/>
+    <bpmn:sequenceFlow id="Flow_16" sourceRef="T_mail" targetRef="T_accept"/>
+    <bpmn:sequenceFlow id="Flow_17" sourceRef="B_ai" targetRef="T_setManual"/>
+    <bpmn:sequenceFlow id="Flow_18" sourceRef="B_cost" targetRef="T_setManual"/>
+    <bpmn:sequenceFlow id="Flow_19" sourceRef="B_quote" targetRef="T_setManual"/>
+    <bpmn:sequenceFlow id="Flow_20" sourceRef="B_offer" targetRef="T_setManual"/>
+    <bpmn:sequenceFlow id="Flow_21" sourceRef="B_mail" targetRef="T_note_mail"/>
+    <bpmn:sequenceFlow id="Flow_22" sourceRef="T_note_mail" targetRef="T_setManual"/>
+    <bpmn:sequenceFlow id="Flow_23" sourceRef="T_setManual" targetRef="T_manual"/>
+    <bpmn:sequenceFlow id="Flow_24" sourceRef="T_manual" targetRef="E_manual"/>
+    <bpmn:sequenceFlow id="Flow_25" sourceRef="T_accept" targetRef="G_token"/>
+    <bpmn:sequenceFlow id="Flow_26" name="oui" sourceRef="G_token" targetRef="T_confirm"/>
+    <bpmn:sequenceFlow id="Flow_27" name="non" sourceRef="G_token" targetRef="E_invalid"/>
+    <bpmn:sequenceFlow id="Flow_28" sourceRef="T_confirm" targetRef="G_par"/>
+    <bpmn:sequenceFlow id="Flow_29" sourceRef="G_par" targetRef="E_merci"/>
+    <bpmn:sequenceFlow id="Flow_30" sourceRef="G_par" targetRef="G_type"/>
+    <bpmn:sequenceFlow id="Flow_31" sourceRef="B_confirm" targetRef="T_note_conf"/>
+    <bpmn:sequenceFlow id="Flow_32" sourceRef="T_note_conf" targetRef="E_error"/>
+    <bpmn:sequenceFlow id="Flow_33" name="réparation" sourceRef="G_type" targetRef="T_repair"/>
+    <bpmn:sequenceFlow id="Flow_34" name="rachat" sourceRef="G_type" targetRef="T_receive"/>
+    <bpmn:sequenceFlow id="Flow_35" sourceRef="T_repair" targetRef="E_repair"/>
+    <bpmn:sequenceFlow id="Flow_36" sourceRef="T_receive" targetRef="T_refurb"/>
+    <bpmn:sequenceFlow id="Flow_37" sourceRef="T_refurb" targetRef="G_fixable"/>
+    <bpmn:sequenceFlow id="Flow_38" name="oui" sourceRef="G_fixable" targetRef="T_done"/>
+    <bpmn:sequenceFlow id="Flow_39" name="non" sourceRef="G_fixable" targetRef="T_irrep"/>
+    <bpmn:sequenceFlow id="Flow_40" sourceRef="T_done" targetRef="G_join2"/>
+    <bpmn:sequenceFlow id="Flow_41" sourceRef="T_irrep" targetRef="G_join2"/>
+    <bpmn:sequenceFlow id="Flow_42" sourceRef="G_join2" targetRef="T_rule2"/>
+    <bpmn:sequenceFlow id="Flow_43" sourceRef="T_rule2" targetRef="T_passport"/>
+    <bpmn:sequenceFlow id="Flow_44" sourceRef="T_passport" targetRef="G_irrep"/>
+    <bpmn:sequenceFlow id="Flow_45" name="terminé" sourceRef="G_irrep" targetRef="T_price"/>
+    <bpmn:sequenceFlow id="Flow_46" name="irréparable" sourceRef="G_irrep" targetRef="T_donor"/>
+    <bpmn:sequenceFlow id="Flow_47" sourceRef="T_price" targetRef="T_publish"/>
+    <bpmn:sequenceFlow id="Flow_48" sourceRef="T_publish" targetRef="G_join3"/>
+    <bpmn:sequenceFlow id="Flow_49" sourceRef="T_donor" targetRef="G_join3"/>
+    <bpmn:sequenceFlow id="Flow_50" sourceRef="G_join3" targetRef="T_points"/>
+    <bpmn:sequenceFlow id="Flow_51" sourceRef="T_points" targetRef="E_end"/>
+    <bpmn:textAnnotation id="A_wf1"><bpmn:text>Workflow 1 (WF1) : webhook revive-diagnostic</bpmn:text></bpmn:textAnnotation>
+    <bpmn:association id="A_wf1_assoc" sourceRef="T_read" targetRef="A_wf1"/>
+    <bpmn:textAnnotation id="A_wf1b"><bpmn:text>Workflow 1b (WF1b) : webhook revive-accept, lien « J'accepte » à usage unique</bpmn:text></bpmn:textAnnotation>
+    <bpmn:association id="A_wf1b_assoc" sourceRef="G_token" targetRef="A_wf1b"/>
+    <bpmn:textAnnotation id="A_wf2"><bpmn:text>Workflow 2 (WF2) : webhook revive-refurbish</bpmn:text></bpmn:textAnnotation>
+    <bpmn:association id="A_wf2_assoc" sourceRef="T_passport" targetRef="A_wf2"/>
   </bpmn:process>
   <bpmndi:BPMNDiagram id="Diagram_1">
     <bpmndi:BPMNPlane id="Plane_1" bpmnElement="Collab_ReVive">
-      <bpmndi:BPMNShape id="Pool_ReVive_di" bpmnElement="Pool_ReVive" isHorizontal="true"><dc:Bounds x="160" y="80" width="4810" height="980"/></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Lane_Client_di" bpmnElement="Lane_Client" isHorizontal="true"><dc:Bounds x="190" y="80" width="4780" height="170"/></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Lane_Odoo_di" bpmnElement="Lane_Odoo" isHorizontal="true"><dc:Bounds x="190" y="250" width="4780" height="170"/></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Lane_N8N_di" bpmnElement="Lane_N8N" isHorizontal="true"><dc:Bounds x="190" y="420" width="4780" height="320"/></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Lane_Atelier_di" bpmnElement="Lane_Atelier" isHorizontal="true"><dc:Bounds x="190" y="740" width="4780" height="320"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Pool_ReVive_di" bpmnElement="Pool_ReVive" isHorizontal="true"><dc:Bounds x="160" y="80" width="5340" height="1120"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Client_di" bpmnElement="Lane_Client" isHorizontal="true"><dc:Bounds x="190" y="80" width="5310" height="170"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Odoo_di" bpmnElement="Lane_Odoo" isHorizontal="true"><dc:Bounds x="190" y="250" width="5310" height="170"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_N8N_di" bpmnElement="Lane_N8N" isHorizontal="true"><dc:Bounds x="190" y="420" width="5310" height="460"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Atelier_di" bpmnElement="Lane_Atelier" isHorizontal="true"><dc:Bounds x="190" y="880" width="5310" height="320"/></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Start_di" bpmnElement="Start"><dc:Bounds x="242" y="147" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="200" y="188" width="120" height="40"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="T_form_di" bpmnElement="T_form"><dc:Bounds x="365" y="125" width="130" height="80"/></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="T_lead_di" bpmnElement="T_lead"><dc:Bounds x="535" y="295" width="130" height="80"/></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="T_rule1_di" bpmnElement="T_rule1"><dc:Bounds x="705" y="295" width="130" height="80"/></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="T_ai_di" bpmnElement="T_ai"><dc:Bounds x="875" y="465" width="130" height="80"/></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="G_conf_di" bpmnElement="G_conf" isMarkerVisible="true"><dc:Bounds x="1085" y="480" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="1050" y="535" width="120" height="40"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="T_manual_di" bpmnElement="T_manual"><dc:Bounds x="1215" y="935" width="130" height="80"/></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="E_manual_di" bpmnElement="E_manual"><dc:Bounds x="1432" y="957" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="1390" y="998" width="120" height="40"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="T_cost_di" bpmnElement="T_cost"><dc:Bounds x="1215" y="465" width="130" height="80"/></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="G_ratio_di" bpmnElement="G_ratio" isMarkerVisible="true"><dc:Bounds x="1425" y="480" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="1390" y="535" width="120" height="40"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="T_quote_di" bpmnElement="T_quote"><dc:Bounds x="1555" y="465" width="130" height="80"/></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="T_offer_di" bpmnElement="T_offer"><dc:Bounds x="1555" y="615" width="130" height="80"/></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="G_join1_di" bpmnElement="G_join1" isMarkerVisible="true"><dc:Bounds x="1765" y="480" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="1730" y="535" width="120" height="40"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="T_mail_di" bpmnElement="T_mail"><dc:Bounds x="1895" y="465" width="130" height="80"/></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="T_accept_di" bpmnElement="T_accept"><dc:Bounds x="2065" y="125" width="130" height="80"/></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="G_token_di" bpmnElement="G_token" isMarkerVisible="true"><dc:Bounds x="2275" y="480" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="2240" y="535" width="120" height="40"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="E_invalid_di" bpmnElement="E_invalid"><dc:Bounds x="2452" y="637" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="2410" y="678" width="120" height="40"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="T_confirm_di" bpmnElement="T_confirm"><dc:Bounds x="2405" y="465" width="130" height="80"/></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="G_type_di" bpmnElement="G_type" isMarkerVisible="true"><dc:Bounds x="2615" y="800" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="2580" y="855" width="120" height="40"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="T_repair_di" bpmnElement="T_repair"><dc:Bounds x="2745" y="785" width="130" height="80"/></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="E_repair_di" bpmnElement="E_repair"><dc:Bounds x="2962" y="807" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="2920" y="848" width="120" height="40"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="T_receive_di" bpmnElement="T_receive"><dc:Bounds x="2745" y="935" width="130" height="80"/></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="T_refurb_di" bpmnElement="T_refurb"><dc:Bounds x="2915" y="935" width="130" height="80"/></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="G_fixable_di" bpmnElement="G_fixable" isMarkerVisible="true"><dc:Bounds x="3125" y="950" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="3090" y="1005" width="120" height="40"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="T_done_di" bpmnElement="T_done"><dc:Bounds x="3255" y="785" width="130" height="80"/></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="T_irrep_di" bpmnElement="T_irrep"><dc:Bounds x="3255" y="935" width="130" height="80"/></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="G_join2_di" bpmnElement="G_join2" isMarkerVisible="true"><dc:Bounds x="3465" y="950" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="3430" y="1005" width="120" height="40"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="T_rule2_di" bpmnElement="T_rule2"><dc:Bounds x="3595" y="295" width="130" height="80"/></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="T_passport_di" bpmnElement="T_passport"><dc:Bounds x="3765" y="465" width="130" height="80"/></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="G_irrep_di" bpmnElement="G_irrep" isMarkerVisible="true"><dc:Bounds x="3975" y="480" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="3940" y="535" width="120" height="40"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="T_price_di" bpmnElement="T_price"><dc:Bounds x="4105" y="465" width="130" height="80"/></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="T_publish_di" bpmnElement="T_publish"><dc:Bounds x="4275" y="465" width="130" height="80"/></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="T_donor_di" bpmnElement="T_donor"><dc:Bounds x="4275" y="615" width="130" height="80"/></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="G_join3_di" bpmnElement="G_join3" isMarkerVisible="true"><dc:Bounds x="4485" y="480" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="4450" y="535" width="120" height="40"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="T_points_di" bpmnElement="T_points"><dc:Bounds x="4615" y="465" width="130" height="80"/></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="E_end_di" bpmnElement="E_end"><dc:Bounds x="4832" y="487" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="4790" y="528" width="120" height="40"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_read_di" bpmnElement="T_read"><dc:Bounds x="875" y="465" width="130" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_ai_di" bpmnElement="T_ai"><dc:Bounds x="1045" y="465" width="130" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G_conf_di" bpmnElement="G_conf" isMarkerVisible="true"><dc:Bounds x="1255" y="480" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="1220" y="535" width="120" height="40"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_cost_di" bpmnElement="T_cost"><dc:Bounds x="1385" y="465" width="130" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G_ratio_di" bpmnElement="G_ratio" isMarkerVisible="true"><dc:Bounds x="1595" y="480" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="1560" y="535" width="120" height="40"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_quote_di" bpmnElement="T_quote"><dc:Bounds x="1725" y="465" width="130" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_offer_di" bpmnElement="T_offer"><dc:Bounds x="1725" y="615" width="130" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G_join1_di" bpmnElement="G_join1" isMarkerVisible="true"><dc:Bounds x="1935" y="480" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="1900" y="535" width="120" height="40"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_save_di" bpmnElement="T_save"><dc:Bounds x="2065" y="465" width="130" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_mail_di" bpmnElement="T_mail"><dc:Bounds x="2235" y="465" width="130" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_note_mail_di" bpmnElement="T_note_mail"><dc:Bounds x="2405" y="615" width="130" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_setManual_di" bpmnElement="T_setManual"><dc:Bounds x="2405" y="765" width="130" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_manual_di" bpmnElement="T_manual"><dc:Bounds x="2575" y="1075" width="130" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="E_manual_di" bpmnElement="E_manual"><dc:Bounds x="2792" y="1097" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="2750" y="1138" width="120" height="40"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_accept_di" bpmnElement="T_accept"><dc:Bounds x="2405" y="125" width="130" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G_token_di" bpmnElement="G_token" isMarkerVisible="true"><dc:Bounds x="2615" y="480" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="2580" y="535" width="120" height="40"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="E_invalid_di" bpmnElement="E_invalid"><dc:Bounds x="2792" y="637" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="2750" y="678" width="120" height="40"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_confirm_di" bpmnElement="T_confirm"><dc:Bounds x="2745" y="465" width="130" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G_par_di" bpmnElement="G_par"><dc:Bounds x="2955" y="480" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="2920" y="535" width="120" height="40"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="E_merci_di" bpmnElement="E_merci"><dc:Bounds x="3132" y="487" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="3090" y="528" width="120" height="40"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_note_conf_di" bpmnElement="T_note_conf"><dc:Bounds x="3085" y="615" width="130" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="E_error_di" bpmnElement="E_error"><dc:Bounds x="3302" y="637" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="3260" y="678" width="120" height="40"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G_type_di" bpmnElement="G_type" isMarkerVisible="true"><dc:Bounds x="3125" y="940" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="3090" y="995" width="120" height="40"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_repair_di" bpmnElement="T_repair"><dc:Bounds x="3255" y="925" width="130" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="E_repair_di" bpmnElement="E_repair"><dc:Bounds x="3472" y="947" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="3430" y="988" width="120" height="40"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_receive_di" bpmnElement="T_receive"><dc:Bounds x="3255" y="1075" width="130" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_refurb_di" bpmnElement="T_refurb"><dc:Bounds x="3425" y="1075" width="130" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G_fixable_di" bpmnElement="G_fixable" isMarkerVisible="true"><dc:Bounds x="3635" y="1090" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="3600" y="1145" width="120" height="40"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_done_di" bpmnElement="T_done"><dc:Bounds x="3765" y="925" width="130" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_irrep_di" bpmnElement="T_irrep"><dc:Bounds x="3765" y="1075" width="130" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G_join2_di" bpmnElement="G_join2" isMarkerVisible="true"><dc:Bounds x="3975" y="1090" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="3940" y="1145" width="120" height="40"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_rule2_di" bpmnElement="T_rule2"><dc:Bounds x="4105" y="295" width="130" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_passport_di" bpmnElement="T_passport"><dc:Bounds x="4275" y="465" width="130" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G_irrep_di" bpmnElement="G_irrep" isMarkerVisible="true"><dc:Bounds x="4485" y="480" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="4450" y="535" width="120" height="40"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_price_di" bpmnElement="T_price"><dc:Bounds x="4615" y="465" width="130" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_publish_di" bpmnElement="T_publish"><dc:Bounds x="4785" y="465" width="130" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_donor_di" bpmnElement="T_donor"><dc:Bounds x="4785" y="615" width="130" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G_join3_di" bpmnElement="G_join3" isMarkerVisible="true"><dc:Bounds x="4995" y="480" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="4960" y="535" width="120" height="40"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_points_di" bpmnElement="T_points"><dc:Bounds x="5125" y="465" width="130" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="E_end_di" bpmnElement="E_end"><dc:Bounds x="5342" y="487" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="5300" y="528" width="120" height="40"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B_ai_di" bpmnElement="B_ai"><dc:Bounds x="1127" y="527" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="1167" y="549" width="90" height="27"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B_cost_di" bpmnElement="B_cost"><dc:Bounds x="1467" y="527" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="1507" y="549" width="90" height="27"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B_quote_di" bpmnElement="B_quote"><dc:Bounds x="1807" y="527" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="1847" y="549" width="90" height="27"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B_offer_di" bpmnElement="B_offer"><dc:Bounds x="1807" y="677" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="1847" y="699" width="90" height="27"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B_mail_di" bpmnElement="B_mail"><dc:Bounds x="2317" y="527" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="2357" y="549" width="90" height="27"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B_confirm_di" bpmnElement="B_confirm"><dc:Bounds x="2827" y="527" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="2867" y="549" width="90" height="27"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="A_wf1_di" bpmnElement="A_wf1"><dc:Bounds x="1045" y="305" width="220" height="60"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="A_wf1b_di" bpmnElement="A_wf1b"><dc:Bounds x="2575" y="305" width="220" height="60"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="A_wf2_di" bpmnElement="A_wf2"><dc:Bounds x="4445" y="305" width="220" height="60"/></bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1"><di:waypoint x="278" y="165"/><di:waypoint x="365" y="165"/></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2"><di:waypoint x="495" y="165"/><di:waypoint x="515" y="165"/><di:waypoint x="515" y="335"/><di:waypoint x="535" y="335"/></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3"><di:waypoint x="665" y="335"/><di:waypoint x="705" y="335"/></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4"><di:waypoint x="835" y="335"/><di:waypoint x="855" y="335"/><di:waypoint x="855" y="505"/><di:waypoint x="875" y="505"/></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_5_di" bpmnElement="Flow_5"><di:waypoint x="1005" y="505"/><di:waypoint x="1085" y="505"/></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_6_di" bpmnElement="Flow_6"><di:waypoint x="1135" y="505"/><di:waypoint x="1215" y="505"/></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_7_di" bpmnElement="Flow_7"><di:waypoint x="1110" y="530"/><di:waypoint x="1110" y="975"/><di:waypoint x="1215" y="975"/></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_8_di" bpmnElement="Flow_8"><di:waypoint x="1345" y="975"/><di:waypoint x="1432" y="975"/></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_9_di" bpmnElement="Flow_9"><di:waypoint x="1345" y="505"/><di:waypoint x="1425" y="505"/></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_10_di" bpmnElement="Flow_10"><di:waypoint x="1475" y="505"/><di:waypoint x="1555" y="505"/></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_11_di" bpmnElement="Flow_11"><di:waypoint x="1450" y="530"/><di:waypoint x="1450" y="655"/><di:waypoint x="1555" y="655"/></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_12_di" bpmnElement="Flow_12"><di:waypoint x="1685" y="505"/><di:waypoint x="1765" y="505"/></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_13_di" bpmnElement="Flow_13"><di:waypoint x="1685" y="655"/><di:waypoint x="1790" y="655"/><di:waypoint x="1790" y="530"/></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_14_di" bpmnElement="Flow_14"><di:waypoint x="1815" y="505"/><di:waypoint x="1895" y="505"/></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_15_di" bpmnElement="Flow_15"><di:waypoint x="2025" y="505"/><di:waypoint x="2045" y="505"/><di:waypoint x="2045" y="165"/><di:waypoint x="2065" y="165"/></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_16_di" bpmnElement="Flow_16"><di:waypoint x="2195" y="165"/><di:waypoint x="2235" y="165"/><di:waypoint x="2235" y="505"/><di:waypoint x="2275" y="505"/></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_17_di" bpmnElement="Flow_17"><di:waypoint x="2325" y="505"/><di:waypoint x="2405" y="505"/></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_18_di" bpmnElement="Flow_18"><di:waypoint x="2300" y="530"/><di:waypoint x="2300" y="655"/><di:waypoint x="2452" y="655"/></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_19_di" bpmnElement="Flow_19"><di:waypoint x="2535" y="505"/><di:waypoint x="2575" y="505"/><di:waypoint x="2575" y="825"/><di:waypoint x="2615" y="825"/></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_20_di" bpmnElement="Flow_20"><di:waypoint x="2665" y="825"/><di:waypoint x="2745" y="825"/></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_21_di" bpmnElement="Flow_21"><di:waypoint x="2640" y="850"/><di:waypoint x="2640" y="975"/><di:waypoint x="2745" y="975"/></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_22_di" bpmnElement="Flow_22"><di:waypoint x="2875" y="825"/><di:waypoint x="2962" y="825"/></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_23_di" bpmnElement="Flow_23"><di:waypoint x="2875" y="975"/><di:waypoint x="2915" y="975"/></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_24_di" bpmnElement="Flow_24"><di:waypoint x="3045" y="975"/><di:waypoint x="3125" y="975"/></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_25_di" bpmnElement="Flow_25"><di:waypoint x="3150" y="950"/><di:waypoint x="3150" y="825"/><di:waypoint x="3255" y="825"/></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_26_di" bpmnElement="Flow_26"><di:waypoint x="3175" y="975"/><di:waypoint x="3255" y="975"/></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_27_di" bpmnElement="Flow_27"><di:waypoint x="3385" y="825"/><di:waypoint x="3490" y="825"/><di:waypoint x="3490" y="950"/></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_28_di" bpmnElement="Flow_28"><di:waypoint x="3385" y="975"/><di:waypoint x="3465" y="975"/></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_29_di" bpmnElement="Flow_29"><di:waypoint x="3515" y="975"/><di:waypoint x="3555" y="975"/><di:waypoint x="3555" y="335"/><di:waypoint x="3595" y="335"/></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_30_di" bpmnElement="Flow_30"><di:waypoint x="3725" y="335"/><di:waypoint x="3745" y="335"/><di:waypoint x="3745" y="505"/><di:waypoint x="3765" y="505"/></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_31_di" bpmnElement="Flow_31"><di:waypoint x="3895" y="505"/><di:waypoint x="3975" y="505"/></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_32_di" bpmnElement="Flow_32"><di:waypoint x="4025" y="505"/><di:waypoint x="4105" y="505"/></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_33_di" bpmnElement="Flow_33"><di:waypoint x="4000" y="530"/><di:waypoint x="4000" y="655"/><di:waypoint x="4275" y="655"/></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_34_di" bpmnElement="Flow_34"><di:waypoint x="4235" y="505"/><di:waypoint x="4275" y="505"/></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_35_di" bpmnElement="Flow_35"><di:waypoint x="4405" y="505"/><di:waypoint x="4485" y="505"/></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_36_di" bpmnElement="Flow_36"><di:waypoint x="4405" y="655"/><di:waypoint x="4510" y="655"/><di:waypoint x="4510" y="530"/></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_37_di" bpmnElement="Flow_37"><di:waypoint x="4535" y="505"/><di:waypoint x="4615" y="505"/></bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_38_di" bpmnElement="Flow_38"><di:waypoint x="4745" y="505"/><di:waypoint x="4832" y="505"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_5_di" bpmnElement="Flow_5"><di:waypoint x="1005" y="505"/><di:waypoint x="1045" y="505"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_6_di" bpmnElement="Flow_6"><di:waypoint x="1175" y="505"/><di:waypoint x="1255" y="505"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_7_di" bpmnElement="Flow_7"><di:waypoint x="1305" y="505"/><di:waypoint x="1385" y="505"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_8_di" bpmnElement="Flow_8"><di:waypoint x="1280" y="530"/><di:waypoint x="1280" y="805"/><di:waypoint x="2405" y="805"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_9_di" bpmnElement="Flow_9"><di:waypoint x="1515" y="505"/><di:waypoint x="1595" y="505"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_10_di" bpmnElement="Flow_10"><di:waypoint x="1645" y="505"/><di:waypoint x="1725" y="505"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_11_di" bpmnElement="Flow_11"><di:waypoint x="1620" y="530"/><di:waypoint x="1620" y="655"/><di:waypoint x="1725" y="655"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_12_di" bpmnElement="Flow_12"><di:waypoint x="1855" y="505"/><di:waypoint x="1935" y="505"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_13_di" bpmnElement="Flow_13"><di:waypoint x="1855" y="655"/><di:waypoint x="1960" y="655"/><di:waypoint x="1960" y="530"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_14_di" bpmnElement="Flow_14"><di:waypoint x="1985" y="505"/><di:waypoint x="2065" y="505"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_15_di" bpmnElement="Flow_15"><di:waypoint x="2195" y="505"/><di:waypoint x="2235" y="505"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_16_di" bpmnElement="Flow_16"><di:waypoint x="2365" y="505"/><di:waypoint x="2385" y="505"/><di:waypoint x="2385" y="165"/><di:waypoint x="2405" y="165"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_17_di" bpmnElement="Flow_17"><di:waypoint x="1145" y="563"/><di:waypoint x="1145" y="805"/><di:waypoint x="2405" y="805"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_18_di" bpmnElement="Flow_18"><di:waypoint x="1485" y="563"/><di:waypoint x="1485" y="805"/><di:waypoint x="2405" y="805"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_19_di" bpmnElement="Flow_19"><di:waypoint x="1825" y="563"/><di:waypoint x="1825" y="585"/><di:waypoint x="2045" y="585"/><di:waypoint x="2045" y="805"/><di:waypoint x="2405" y="805"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_20_di" bpmnElement="Flow_20"><di:waypoint x="1825" y="713"/><di:waypoint x="1825" y="805"/><di:waypoint x="2405" y="805"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_21_di" bpmnElement="Flow_21"><di:waypoint x="2335" y="563"/><di:waypoint x="2335" y="655"/><di:waypoint x="2405" y="655"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_22_di" bpmnElement="Flow_22"><di:waypoint x="2470" y="695"/><di:waypoint x="2470" y="765"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_23_di" bpmnElement="Flow_23"><di:waypoint x="2535" y="805"/><di:waypoint x="2555" y="805"/><di:waypoint x="2555" y="1115"/><di:waypoint x="2575" y="1115"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_24_di" bpmnElement="Flow_24"><di:waypoint x="2705" y="1115"/><di:waypoint x="2792" y="1115"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_25_di" bpmnElement="Flow_25"><di:waypoint x="2535" y="165"/><di:waypoint x="2575" y="165"/><di:waypoint x="2575" y="505"/><di:waypoint x="2615" y="505"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_26_di" bpmnElement="Flow_26"><di:waypoint x="2665" y="505"/><di:waypoint x="2745" y="505"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_27_di" bpmnElement="Flow_27"><di:waypoint x="2640" y="530"/><di:waypoint x="2640" y="655"/><di:waypoint x="2792" y="655"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_28_di" bpmnElement="Flow_28"><di:waypoint x="2875" y="505"/><di:waypoint x="2955" y="505"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_29_di" bpmnElement="Flow_29"><di:waypoint x="3005" y="505"/><di:waypoint x="3132" y="505"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_30_di" bpmnElement="Flow_30"><di:waypoint x="2980" y="530"/><di:waypoint x="2980" y="965"/><di:waypoint x="3125" y="965"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_31_di" bpmnElement="Flow_31"><di:waypoint x="2845" y="563"/><di:waypoint x="2845" y="655"/><di:waypoint x="3085" y="655"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_32_di" bpmnElement="Flow_32"><di:waypoint x="3215" y="655"/><di:waypoint x="3302" y="655"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_33_di" bpmnElement="Flow_33"><di:waypoint x="3175" y="965"/><di:waypoint x="3255" y="965"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_34_di" bpmnElement="Flow_34"><di:waypoint x="3150" y="990"/><di:waypoint x="3150" y="1115"/><di:waypoint x="3255" y="1115"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_35_di" bpmnElement="Flow_35"><di:waypoint x="3385" y="965"/><di:waypoint x="3472" y="965"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_36_di" bpmnElement="Flow_36"><di:waypoint x="3385" y="1115"/><di:waypoint x="3425" y="1115"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_37_di" bpmnElement="Flow_37"><di:waypoint x="3555" y="1115"/><di:waypoint x="3635" y="1115"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_38_di" bpmnElement="Flow_38"><di:waypoint x="3660" y="1090"/><di:waypoint x="3660" y="965"/><di:waypoint x="3765" y="965"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_39_di" bpmnElement="Flow_39"><di:waypoint x="3685" y="1115"/><di:waypoint x="3765" y="1115"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_40_di" bpmnElement="Flow_40"><di:waypoint x="3895" y="965"/><di:waypoint x="4000" y="965"/><di:waypoint x="4000" y="1090"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_41_di" bpmnElement="Flow_41"><di:waypoint x="3895" y="1115"/><di:waypoint x="3975" y="1115"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_42_di" bpmnElement="Flow_42"><di:waypoint x="4025" y="1115"/><di:waypoint x="4065" y="1115"/><di:waypoint x="4065" y="335"/><di:waypoint x="4105" y="335"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_43_di" bpmnElement="Flow_43"><di:waypoint x="4235" y="335"/><di:waypoint x="4255" y="335"/><di:waypoint x="4255" y="505"/><di:waypoint x="4275" y="505"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_44_di" bpmnElement="Flow_44"><di:waypoint x="4405" y="505"/><di:waypoint x="4485" y="505"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_45_di" bpmnElement="Flow_45"><di:waypoint x="4535" y="505"/><di:waypoint x="4615" y="505"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_46_di" bpmnElement="Flow_46"><di:waypoint x="4510" y="530"/><di:waypoint x="4510" y="655"/><di:waypoint x="4785" y="655"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_47_di" bpmnElement="Flow_47"><di:waypoint x="4745" y="505"/><di:waypoint x="4785" y="505"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_48_di" bpmnElement="Flow_48"><di:waypoint x="4915" y="505"/><di:waypoint x="4995" y="505"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_49_di" bpmnElement="Flow_49"><di:waypoint x="4915" y="655"/><di:waypoint x="5020" y="655"/><di:waypoint x="5020" y="530"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_50_di" bpmnElement="Flow_50"><di:waypoint x="5045" y="505"/><di:waypoint x="5125" y="505"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_51_di" bpmnElement="Flow_51"><di:waypoint x="5255" y="505"/><di:waypoint x="5342" y="505"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="A_wf1_assoc_di" bpmnElement="A_wf1_assoc"><di:waypoint x="940" y="465"/><di:waypoint x="1065" y="365"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="A_wf1b_assoc_di" bpmnElement="A_wf1b_assoc"><di:waypoint x="2640" y="480"/><di:waypoint x="2595" y="365"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="A_wf2_assoc_di" bpmnElement="A_wf2_assoc"><di:waypoint x="4340" y="465"/><di:waypoint x="4465" y="365"/></bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>
 </bpmn:definitions>
