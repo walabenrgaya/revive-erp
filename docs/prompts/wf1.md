@@ -25,7 +25,9 @@ Règles :
   Connecteur de charge USB-C
   SSD 256 Go
   RAM 8 Go DDR4
-  Choisis seulement une pièce compatible avec le modèle indiqué par le client.
+  Liste TOUTES les pièces cassées ou à remplacer, pas seulement la principale.
+  Choisis seulement des pièces compatibles avec le modèle indiqué par le client
+  (jamais le connecteur USB-C pour un iPhone 12, qui a un port Lightning).
   Si aucune pièce ne correspond ou si tu hésites, renvoie une liste vide.
 - "heures_main_oeuvre" : un nombre réaliste entre 0.5 et 4.
 - "etat_general" : l'état de l'appareil SANS compter la pièce en panne :
