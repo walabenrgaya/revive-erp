@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Droits supplémentaires de l'utilisateur technique n8n.
+        Le workflow 2 (tâches 14 et 26) crée le produit reconditionné (product.template) :
+        il faut le groupe « Gestion des produits ». Fichier séparé de users_data.xml
+        (noupdate="1") pour que le droit s'applique aussi aux bases existantes lors d'un -u.
+    -->
+    <record id="product.group_product_manager" model="res.groups">
+        <field name="user_ids" eval="[(4, ref('revive_base.user_n8n'))]"/>
+    </record>
+</odoo>
