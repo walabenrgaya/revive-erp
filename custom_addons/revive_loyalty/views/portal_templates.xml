@@ -26,6 +26,12 @@
                         <span t-esc="account.total_earned"/> points</div>
                 </div>
                 <p class="text-muted">Bronze &lt; 500 · Argent 500–1499 · Or ≥ 1500 points gagnés</p>
+                <p t-if="account.tier == 'bronze'">
+                Encore <strong t-esc="500 - account.total_earned"/> points pour atteindre le niveau Argent.
+                </p>
+                <p t-elif="account.tier == 'silver'">
+                Encore <strong t-esc="1500 - account.total_earned"/> points pour atteindre le niveau Or.
+                </p>
             </t>
             <t t-else="">
                 <p>Vous n'avez pas encore de points ReVive.</p>
