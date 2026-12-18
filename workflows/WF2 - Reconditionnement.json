@@ -1,0 +1,835 @@
+{
+  "name": "WF2 - Reconditionnement",
+  "nodes": [
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "701ff2d0-2396-47a7-ad55-cd14f8a3f20a",
+                    "leftValue": "={{ $json.x_irreparable }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "false",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Reconditionné"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "5fba039a-ea14-4a70-a627-d096442bfc82",
+                    "leftValue": "={{ $json.x_irreparable }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Donneur de pièces"
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        656,
+        -32
+      ],
+      "id": "e40a9bff-b8bb-4fb8-9923-49f04815d36f",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "jsCode": "const root = $input.first().json;\nconst lines = root.result ?? [];\n\nconst prices = lines\n  .map(x => Number(x.price_unit))\n  .filter(x => Number.isFinite(x) && x > 0);\n\nconst avg = prices.length\n  ? prices.reduce((a, b) => a + b, 0) / prices.length\n  : 600;\n\nreturn [{\n  json: {\n    average_price: avg,\n    min_price: prices.length ? Math.min(...prices) : 600,\n    max_price: prices.length ? Math.max(...prices) : 600\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1088,
+        -48
+      ],
+      "id": "1b8a12e3-89a0-4193-8ab8-be08d88030cb",
+      "name": "Code – Calculate prices"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst data = $input.first().json;\n\n// Read the average selling price\nconst average = Number(data.average_price) || 600;\n\n// Read minimum and maximum prices\nconst min = Number(data.min_price) || average;\nconst max = Number(data.max_price) || average;\n\n// Calculate a suggested price\nconst suggestedPrice = Math.round(average);\n\n// Return the result\nreturn [\n  {\n    json: {\n      prix: suggestedPrice,\n      justification:\n        \"Suggested price calculated from available sales statistics.\",\n      average_price: average,\n      min_price: min,\n      max_price: max\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1312,
+        -48
+      ],
+      "id": "2903b2ae-1847-40fb-a0a4-869347c77fd9",
+      "name": "Code – Suggest selling price"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst data = $input.first().json;\n\n// Get the suggested price\nconst suggestedPrice = Number(data.prix) || 600;\n\n// Get the product reference value\nconst referenceValue = Number(data.x_reference_value) || 1000;\n\n// Calculate the allowed price range\nconst minAllowed = referenceValue * 0.40;\nconst maxAllowed = referenceValue * 0.85;\n\n// Keep the price inside the allowed range\nconst finalPrice = Math.min(\n  Math.max(suggestedPrice, minAllowed),\n  maxAllowed\n);\n\nreturn [{\n  json: {\n    ...data,\n    prix_final: Math.round(finalPrice * 100) / 100,\n    prix_minimum: minAllowed,\n    prix_maximum: maxAllowed\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1536,
+        -48
+      ],
+      "id": "3fe008e5-10c1-4633-9129-4cef4307fe0d",
+      "name": "Code – Clamp price"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst data = $input.first().json;\n\nreturn [{\n  json: {\n    ...data,\n    product_name: \"Reconditioned Desk Combination\",\n    product_description:\n      \"Reconditioned product inspected by ReVive. \" +\n      \"Suitable for reuse, with quality and functionality checks completed.\",\n    product_condition: \"Reconditioned\"\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        -48
+      ],
+      "id": "d5178dc1-d2d7-4625-9571-5711afb514f5",
+      "name": "Code – Generate product sheet"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://odoo:8069/jsonrpc",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  jsonrpc: \"2.0\",\n  method: \"call\",\n  params: {\n    service: \"object\",\n    method: \"execute_kw\",\n    args: [\n      \"db_projet\",\n      2,\n      \"8f6f71e89c3caf86fcfe62b4519d58324a4e951e\",\n      \"product.template\",\n      \"create\",\n      [{\n        name: \"Samsung Galaxy Tab A8 (Reconditionné)\",\n        list_price: 0,\n        sale_ok: true,\n        is_storable: true,\n        tracking: \"serial\",\n        is_published: false\n      }]\n    ]\n  },\n  id: 5\n}) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1984,
+        -48
+      ],
+      "id": "c11acc79-6b69-40ac-bc37-ed9f62b135a1",
+      "name": "HTTP – Create refurbished product"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json;\n\nconst recoverableParts = [\n  {\n    name: \"Desk frame\",\n    quantity: 1,\n    condition: \"Reusable\"\n  },\n  {\n    name: \"Desk surface\",\n    quantity: 1,\n    condition: \"Reusable\"\n  },\n  {\n    name: \"Metal components\",\n    quantity: 1,\n    condition: \"Reusable\"\n  }\n];\n\nreturn [{\n  json: {\n    repair_order_id: data.repair_order_id,\n    product_id: data.product_id,\n    recoverable_parts: recoverableParts,\n    total_recoverable_parts: recoverableParts.length\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        864,
+        272
+      ],
+      "id": "7e0f621e-70ee-417b-a6e2-a0249bd8d3bd",
+      "name": "Code – Calculate Recoverable Parts"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json;\n\nconst recoveredParts = [\n  { name: \"Battery\", category: \"Electronics\", quantity: 1 },\n  { name: \"Screen\", category: \"Electronics\", quantity: 1 },\n  { name: \"Camera\", category: \"Electronics\", quantity: 1 }\n];\n\nreturn recoveredParts.map(part => ({\n  json: {\n    repair_order_id: data.repair_order_id,\n    part_name: part.name,\n    category: part.category,\n    quantity: part.quantity\n  }\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1184,
+        272
+      ],
+      "id": "e9bcbcb7-432a-4140-84a5-6435a6e9d864",
+      "name": "List recoverable parts"
+    },
+    {
+      "parameters": {
+        "jsCode": "const parts = [\n  { product_id: 69, name: \"Battery\", quantity: 1 },\n  { product_id: 70, name: \"Screen\", quantity: 1 },\n  { product_id: 71, name: \"Camera\", quantity: 1 }\n];\n\nreturn parts.map(part => ({\n  json: {\n    product_id: part.product_id,\n    part_name: part.name,\n    quantity: part.quantity\n  }\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1408,
+        272
+      ],
+      "id": "d8b03d25-e17f-4346-a950-918c3772e70a",
+      "name": "Prepare stock movements"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://odoo:8069/jsonrpc",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "\n{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"db_projet\",\n      7,\n      \"5b2bc78f13fd9222d5a8f784d6dcdd6aa3fc00e1\",\n      \"stock.quant\",\n      \"search_read\",\n      [[\n        [\"product_id\", \"in\", [69, 70, 71]],\n        [\"location_id\", \"=\", 5]\n      ]],\n      {\n        \"fields\": [\"id\", \"product_id\", \"location_id\", \"quantity\"],\n        \"limit\": 10\n      }\n    ]\n  },\n  \"id\": 2\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1632,
+        272
+      ],
+      "id": "d3450d16-0fb9-4886-9371-7383be721466",
+      "name": "Add parts to Odoo stock"
+    },
+    {
+      "parameters": {
+        "jsCode": "const parts = $input.all();\n\nreturn [{\n  json: {\n    status: \"donor_parts_prepared\",\n    message: \"Recoverable parts identified for donor stock.\",\n    products: [\n      { product_id: 69, name: \"Battery\", quantity: 1 },\n      { product_id: 70, name: \"Screen\", quantity: 1 },\n      { product_id: 71, name: \"Camera\", quantity: 1 }\n    ],\n    total_parts: 3\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1856,
+        272
+      ],
+      "id": "34e40b8b-4b93-48b7-bf42-2748d80abf34",
+      "name": "Prepare donor summary"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "revive-refurbish",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        -352,
+        -32
+      ],
+      "id": "70642cba-de2d-48de-92bb-2b6ef4c17bd3",
+      "name": "Receive Repair Request",
+      "webhookId": "f99b5460-9589-4059-af1a-335e0ca071d3"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8069/jsonrpc",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "\n\n\n{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"db_projet\",\n      7,\n      \"5b2bc78f13fd9222d5a8f784d6dcdd6aa3fc00e1\",\n      \"repair.order\",\n      \"search_read\",\n      [\n        [\n          [\"id\", \"=\", 4]\n        ]\n      ],\n      {\n        \"fields\": [\n          \"id\",\n          \"name\",\n          \"lot_id\",\n          \"x_passport_id\",\n          \"partner_id\"\n        ],\n        \"limit\": 1\n      }\n    ]\n  },\n  \"id\": 2\n}\n",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 10000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -96,
+        -32
+      ],
+      "id": "a9ab88ea-7306-4c32-8820-77582ee462dd",
+      "name": "Read Repair Order"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={\n  \"repair_order_id\": {{ $('Receive Repair Request').first().json.body.repair_order_id }},\n  \"x_irreparable\": {{ $('Receive Repair Request').first().json.body.x_irreparable }},\n  \"lot_id\": {{ $('Receive Repair Request').first().json.body.lot_id }}\n}",
+        "includeOtherFields": true,
+        "include": "selected",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        400,
+        -32
+      ],
+      "id": "0a5e5f77-0575-48d9-a39c-bc116476654c",
+      "name": "Prepare Repair Data"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://odoo:8069/jsonrpc",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"db_projet\",\n      7,\n      \"8f6f71e89c3caf86fcfe62b4519d58324a4e951e\",\n      \"sale.order.line\",\n      \"search_read\",\n      [\n        [\n          [\"product_id\", \"=\", 8]\n        ]\n      ],\n      {\n        \"fields\": [\"product_id\", \"price_unit\", \"order_id\"],\n        \"limit\": 100\n      }\n    ]\n  },\n  \"id\": 3\n}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        896,
+        -48
+      ],
+      "id": "afea3568-211c-4987-b7ad-9babb10518cf",
+      "name": "Get Previous Sales History"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8069/jsonrpc",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n  {\n    jsonrpc: \"2.0\",\n    method: \"call\",\n    params: {\n      service: \"object\",\n      method: \"execute_kw\",\n      args: [\n        \"db_projet\",\n        7,\n        \"5b2bc78f13fd9222d5a8f784d6dcdd6aa3fc00e1\",\n        \"revive.passport\",\n        \"get_passport_data\",\n        [[ $('Read Repair Order').item.json.result[0].x_passport_id[0] ]]\n      ]\n    },\n    id: 3\n  }\n}}",
+        "options": {
+          "response": {
+            "response": {}
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        144,
+        -32
+      ],
+      "id": "46c4ac8e-1a0f-4fbc-82eb-52ba95d22080",
+      "name": "Get Passport Data"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8069/jsonrpc",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "=\n{{ JSON.stringify({\n  jsonrpc: \"2.0\",\n  method: \"call\",\n  params: {\n    service: \"object\",\n    method: \"execute_kw\",\n    args: [\n      \"db_projet\",\n      2,\n      \"8f6f71e89c3caf86fcfe62b4519d58324a4e951e\",\n      \"revive.passport\",\n      \"mark_for_sale\",\n      [\n        [7],\n        $(\"HTTP – Create refurbished product\").first().json.result\n      ]\n    ]\n  },\n  id: 15\n}) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2656,
+        -64
+      ],
+      "id": "a57731f1-7c90-4bd1-8d4b-0528b3063e1b",
+      "name": "Mark Passport For Sale"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8069/jsonrpc",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  jsonrpc: \"2.0\",\n  method: \"call\",\n  params: {\n    service: \"object\",\n    method: \"execute_kw\",\n    args: [\n      \"db_projet\",\n      7,\n      \"5b2bc78f13fd9222d5a8f784d6dcdd6aa3fc00e1\",\n      \"revive.passport\",\n      \"mark_as_donor\",\n      [\n        [\n          $('Read Repair Order').item.json.result[0].x_passport_id[0]\n        ]\n      ]\n    ]\n  },\n  id: 7\n}) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2144,
+        272
+      ],
+      "id": "8392b97f-e491-436e-9d89-c6382f8d0991",
+      "name": "Mark Passport As Donor"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8069/jsonrpc",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  jsonrpc: \"2.0\",\n  method: \"call\",\n  params: {\n    service: \"object\",\n    method: \"execute_kw\",\n    args: [\n      \"db_projet\",\n      7,\n      \"5b2bc78f13fd9222d5a8f784d6dcdd6aa3fc00e1\",\n      \"revive.loyalty.account\",\n      \"credit_points\",\n      [48, 30, \"recycling\", \"WH/RO/00004\", 7]\n    ]\n  },\n  id: 8\n}) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2576,
+        272
+      ],
+      "id": "89a62029-5995-450b-87ed-eb2ed8c47344",
+      "name": "Award 30 Loyalty Points"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8069/jsonrpc",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  jsonrpc: \"2.0\",\n  method: \"call\",\n  params: {\n    service: \"object\",\n    method: \"execute_kw\",\n    args: [\n      \"db_projet\",\n      7,\n      \"5b2bc78f13fd9222d5a8f784d6dcdd6aa3fc00e1\",\n      \"revive.loyalty.account\",\n      \"credit_points\",\n      [48, 100, \"repair\", \"WH/RO/00004\", 7]\n    ]\n  },\n  id: 8\n}) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2192,
+        416
+      ],
+      "id": "87305204-b568-41c0-ac14-fe60bc5dcd0d",
+      "name": "Award 100 Loyalty Points"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8069/jsonrpc",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  jsonrpc: \"2.0\",\n  method: \"call\",\n  params: {\n    service: \"object\",\n    method: \"execute_kw\",\n    args: [\n      \"db_projet\",\n      7,\n      \"5b2bc78f13fd9222d5a8f784d6dcdd6aa3fc00e1\",\n      \"repair.order\",\n      \"message_post\",\n      [[4]],\n      {\n        body: \"ReVive: appareil reconditionné avec succès. Passeport DEMO-TABA8-001. 100 points de fidélité attribués.\",\n        message_type: \"comment\",\n        subtype_xmlid: \"mail.mt_note\"\n      }\n    ]\n  },\n  id: 9\n}) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2416,
+        416
+      ],
+      "id": "661a52d2-0baa-430a-b34a-2f2043041a0e",
+      "name": "Post Reconditioning Message"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8069/jsonrpc",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  jsonrpc: \"2.0\",\n  method: \"call\",\n  params: {\n    service: \"object\",\n    method: \"execute_kw\",\n    args: [\n      \"db_projet\",\n      7,\n      \"5b2bc78f13fd9222d5a8f784d6dcdd6aa3fc00e1\",\n      \"repair.order\",\n      \"message_post\",\n      [[4]],\n      {\n        body: \"ReVive: appareil déclaré donneur de pièces. Passeport DEMO-TABA8-001. 30 points de fidélité attribués.\",\n        message_type: \"comment\",\n        subtype_xmlid: \"mail.mt_note\"\n      }\n    ]\n  },\n  id: 9\n}) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2832,
+        272
+      ],
+      "id": "acaa1b97-6bfc-4afe-b505-d87b17e9c94c",
+      "name": "Post Donor Message"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.3,
+      "position": [
+        3264,
+        336
+      ],
+      "id": "908def9a-6ddc-4ac3-bd4e-cfa2d40a59b1",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8069/jsonrpc",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  jsonrpc: \"2.0\",\n  method: \"call\",\n  params: {\n    service: \"object\",\n    method: \"execute_kw\",\n    args: [\n      \"db_projet\",\n      2,\n      \"8f6f71e89c3caf86fcfe62b4519d58324a4e951e\",\n      \"product.template\",\n      \"write\",\n      [\n        [$(\"HTTP – Create refurbished product\").first().json.result],\n        {\n          x_passport_public_url:\n            \"http://localhost:8069\" +\n            $(\"Get Passport Data\").first().json.result.public_url,\n          x_passport_qr_url:\n            \"http://localhost:8069\" +\n            $(\"Get Passport Data\").first().json.result.qr_url\n        }\n      ]\n    ]\n  },\n  id: 14\n}) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2240,
+        -240
+      ],
+      "id": "607296a2-bd12-4217-b3f1-815c17f19f67",
+      "name": "Add Passport Link and QR"
+    },
+    {
+      "parameters": {
+        "jsCode": "const passport = $(\"Get Passport Data\").first().json.result;\nconst repair = $(\"Read Repair Order\").first().json.result[0];\nconst product = $(\"Get Previous Sales History\").first().json;\n\nreturn [{\n  json: {\n    old_serial: passport.serial,\n    new_serial: `${passport.serial}-R`,\n    passport_id: repair.x_passport_id[0],\n    old_lot_id: repair.lot_id[0],\n    repair_order_id: repair.id,\n    product_name: `${passport.model} (Reconditionné)`,\n    product_tmpl_id: product.result\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2176,
+        80
+      ],
+      "id": "e25c46d8-b6ca-4501-8c94-163528456e75",
+      "name": "Prepare New Serial"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8069/jsonrpc",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  jsonrpc: \"2.0\",\n  method: \"call\",\n  params: {\n    service: \"object\",\n    method: \"execute_kw\",\n    args: [\n      \"db_projet\",\n      7,\n      \"5b2bc78f13fd9222d5a8f784d6dcdd6aa3fc00e1\",\n      \"product.template\",\n      \"read\",\n      [\n       [$(\"HTTP – Create refurbished product\").first().json.result],\n        [\"product_variant_id\", \"name\"]\n      ]\n    ]\n  },\n  id: 11\n}) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2624,
+        80
+      ],
+      "id": "c6d1b89a-fe43-4a6d-8792-f89c36a19c18",
+      "name": "Read Refurbished Product Variant"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8069/jsonrpc",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  jsonrpc: \"2.0\",\n  method: \"call\",\n  params: {\n    service: \"object\",\n    method: \"execute_kw\",\n    args: [\n      \"db_projet\",\n      2,\n      \"8f6f71e89c3caf86fcfe62b4519d58324a4e951e\",\n      \"stock.lot\",\n      \"create\",\n      [{\n        name: $(\"Prepare New Serial\").first().json.new_serial,\n        product_id: $(\"Read Refurbished Product Variant\").first().json.result[0].product_variant_id[0],\n        company_id: 1,\n        x_passport_id: $(\"Prepare New Serial\").first().json.passport_id\n      }]\n    ]\n  },\n  id: 12\n}) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2848,
+        80
+      ],
+      "id": "716240f2-8b5c-4eaf-b4b0-491f8ce72650",
+      "name": "HTTP RequestCreate New Serial Lot1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8069/jsonrpc",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  jsonrpc: \"2.0\",\n  method: \"call\",\n  params: {\n    service: \"object\",\n    method: \"execute_kw\",\n    args: [\n      \"db_projet\",\n      2,\n      \"8f6f71e89c3caf86fcfe62b4519d58324a4e951e\",\n      \"stock.lot\",\n      \"write\",\n      [\n        [11],\n        { x_passport_id: false }\n      ]\n    ]\n  },\n  id: 13\n}) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        3072,
+        80
+      ],
+      "id": "ff998503-de23-4479-8dd2-4a1ebe3d78c0",
+      "name": "HTTP – Clear Old Passport Link"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Get Previous Sales History",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code – Calculate Recoverable Parts",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Code – Calculate prices": {
+      "main": [
+        [
+          {
+            "node": "Code – Suggest selling price",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code – Suggest selling price": {
+      "main": [
+        [
+          {
+            "node": "Code – Clamp price",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code – Clamp price": {
+      "main": [
+        [
+          {
+            "node": "Code – Generate product sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code – Generate product sheet": {
+      "main": [
+        [
+          {
+            "node": "HTTP – Create refurbished product",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code – Calculate Recoverable Parts": {
+      "main": [
+        [
+          {
+            "node": "List recoverable parts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List recoverable parts": {
+      "main": [
+        [
+          {
+            "node": "Prepare stock movements",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare stock movements": {
+      "main": [
+        [
+          {
+            "node": "Add parts to Odoo stock",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add parts to Odoo stock": {
+      "main": [
+        [
+          {
+            "node": "Prepare donor summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Receive Repair Request": {
+      "main": [
+        [
+          {
+            "node": "Read Repair Order",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Repair Order": {
+      "main": [
+        [
+          {
+            "node": "Get Passport Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Repair Data": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Previous Sales History": {
+      "main": [
+        [
+          {
+            "node": "Code – Calculate prices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Passport Data": {
+      "main": [
+        [
+          {
+            "node": "Prepare Repair Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP – Create refurbished product": {
+      "main": [
+        [
+          {
+            "node": "Add Passport Link and QR",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Prepare New Serial",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare donor summary": {
+      "main": [
+        [
+          {
+            "node": "Mark Passport As Donor",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Award 100 Loyalty Points",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Passport As Donor": {
+      "main": [
+        [
+          {
+            "node": "Award 30 Loyalty Points",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Award 100 Loyalty Points": {
+      "main": [
+        [
+          {
+            "node": "Post Reconditioning Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Award 30 Loyalty Points": {
+      "main": [
+        [
+          {
+            "node": "Post Donor Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post Donor Message": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Post Reconditioning Message": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Passport For Sale": {
+      "main": [
+        []
+      ]
+    },
+    "Add Passport Link and QR": {
+      "main": [
+        [
+          {
+            "node": "Mark Passport For Sale",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare New Serial": {
+      "main": [
+        [
+          {
+            "node": "Read Refurbished Product Variant",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Refurbished Product Variant": {
+      "main": [
+        [
+          {
+            "node": "HTTP RequestCreate New Serial Lot1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP RequestCreate New Serial Lot1": {
+      "main": [
+        [
+          {
+            "node": "HTTP – Clear Old Passport Link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "040c4f0c-fbe0-407a-9905-91b1f5f92d62",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "04fd3ae8fd80c8125aa27bf28aa7b302f2487fa67f1639972754df680ddfa894"
+  },
+  "nodeGroups": [],
+  "id": "KJCYpDRYhj0dcxxa",
+  "tags": []
+}
