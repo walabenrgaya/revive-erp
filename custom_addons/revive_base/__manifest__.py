@@ -32,6 +32,7 @@ dépendent de celui-ci.
         "views/website_chat_widget.xml",
         "data/crm_data.xml",
         "data/users_data.xml",
+        "data/n8n_rights.xml",
         "data/product_data.xml",
         "data/automation_rules.xml",
         "views/diagnostic_page.xml",
