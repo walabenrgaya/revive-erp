@@ -4,7 +4,7 @@
     "version": "19.0.1.0.0",
     "category": "Sales",
     "author": "Groupe 5 - ISG Sousse",
-    "depends": ["revive_base", "revive_passport", "website_sale_loyalty", "portal"],
+        "depends": ["revive_base", "revive_passport", "website_sale_loyalty", "portal", "repair"],
     "data":[
         "security/ir.model.access.csv",
         "security/loyalty_security.xml",
