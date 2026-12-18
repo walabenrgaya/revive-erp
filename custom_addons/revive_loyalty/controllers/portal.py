@@ -8,7 +8,8 @@ class ReviveLoyaltyPortal(CustomerPortal):
     def _prepare_home_portal_values(self, counters):
         values = super()._prepare_home_portal_values(counters)
         if "points_count" in counters:
-            values["points_count"] = request.env["revive.loyalty.transaction"].search_count([])
+            values["points_count"] = request.env["revive.loyalty.transaction"].search_count(
+                [("partner_id", "=", request.env.user.partner_id.id)])
         return values
 
     @http.route("/my/points", type="http", auth="user", website=True)
@@ -16,7 +17,8 @@ class ReviveLoyaltyPortal(CustomerPortal):
         partner = request.env.user.partner_id
         account = request.env["revive.loyalty.account"].sudo().search(
             [("partner_id", "=", partner.id)], limit=1)
-        transactions = request.env["revive.loyalty.transaction"].search([])
+        transactions = request.env["revive.loyalty.transaction"].search(
+            [("partner_id", "=", partner.id)])
         values = self._prepare_portal_layout_values()
         values.update({
             "account": account,
