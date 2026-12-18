@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Le formulaire d'Israa garde tous ses champs : seule la présentation change -->
+    <template id="diagnostic_style" inherit_id="revive_base.diagnostic_page_template" name="ReVive : page diagnostic">
+        <xpath expr="//section[hasclass('s_website_form')]" position="attributes">
+            <attribute name="class" add="rv-diagnostic" separator=" "/>
+        </xpath>
+        <xpath expr="//section//p[hasclass('mb-4')]" position="replace">
+            <p class="mb-3">Décrivez la panne et ajoutez des photos. Vous recevez un devis de réparation ou une offre de rachat par e-mail.</p>
+            <ul class="rv-promise">
+                <li><i class="fa fa-check" aria-hidden="true"/> Gratuit</li>
+                <li><i class="fa fa-check" aria-hidden="true"/> Sans engagement</li>
+                <li><i class="fa fa-check" aria-hidden="true"/> Un technicien vérifie les cas incertains</li>
+            </ul>
+        </xpath>
+        <xpath expr="//input[@id='diag_photos']" position="after">
+            <small class="text-muted d-block mt-1">Une photo nette de la partie cassée et une photo de l'appareil entier donnent le meilleur résultat.</small>
+        </xpath>
+    </template>
+
+    <!-- Contact et remerciement : sans l'adresse et le téléphone fictifs d'Odoo -->
+    <template id="contact_page" inherit_id="website.contactus" name="ReVive : contact">
+        <xpath expr="//section[hasclass('s_title')]" position="replace">
+            <section class="rv-page-title">
+                <div class="container"><h1 class="mb-0">Contactez-nous</h1></div>
+            </section>
+        </xpath>
+        <xpath expr="//p[hasclass('lead')]" position="replace">
+            <p class="lead">Une question sur une réparation, un rachat ou un appareil de la boutique&#160;? Écrivez-nous.</p>
+        </xpath>
+        <xpath expr="//div[hasclass('col-lg-4')]" position="replace">
+            <div class="col-lg-4 offset-lg-1 mt-4 mt-lg-0">
+                <div class="rv-aside">
+                    <div>
+                        <h2>Un appareil en panne&#160;?</h2>
+                        <p>Le diagnostic en ligne est plus rapide qu'un message.</p>
+                        <a href="/diagnostic">Faire un diagnostic gratuit</a>
+                    </div>
+                    <div>
+                        <h2>Déjà client&#160;?</h2>
+                        <p>Retrouvez vos devis, vos commandes et vos points.</p>
+                        <a href="/my">Ouvrir mon espace client</a>
+                    </div>
+                </div>
+            </div>
+        </xpath>
+    </template>
+
+    <template id="thanks_page" inherit_id="website.contactus_thanks_ir_ui_view" name="ReVive : merci">
+        <xpath expr="//h1" position="replace"><h1>Merci, c'est bien reçu</h1></xpath>
+        <xpath expr="//p[hasclass('lead')][1]" position="replace">
+            <p class="lead mb-0">Pour un diagnostic, notre proposition arrive par e-mail. Pensez à regarder dans vos courriers indésirables.</p>
+        </xpath>
+        <xpath expr="//p[hasclass('lead')][2]" position="replace"/>
+        <xpath expr="//a[@href='/']" position="replace">
+            <a href="/" class="btn btn-primary mt-4">Retour à l'accueil</a>
+        </xpath>
+        <xpath expr="//div[hasclass('col-lg-4')]" position="replace">
+            <div class="col-lg-4 offset-lg-1 mt-4 mt-lg-0">
+                <div class="rv-aside">
+                    <div>
+                        <h2>Un appareil en panne&#160;?</h2>
+                        <p>Le diagnostic en ligne est plus rapide qu'un message.</p>
+                        <a href="/diagnostic">Faire un diagnostic gratuit</a>
+                    </div>
+                    <div>
+                        <h2>Déjà client&#160;?</h2>
+                        <p>Retrouvez vos devis, vos commandes et vos points.</p>
+                        <a href="/my">Ouvrir mon espace client</a>
+                    </div>
+                </div>
+            </div>
+        </xpath>
+    </template>
+
+    <!-- Fiche produit : sans le remboursement et les délais promis par défaut par Odoo -->
+    <template id="product_terms" inherit_id="website_sale.product_terms_and_conditions" name="ReVive : conditions">
+        <xpath expr="//small" position="replace">
+            <small class="text-muted mb-0"><a href="/terms" class="text-muted">Conditions générales</a></small>
+        </xpath>
+    </template>
+</odoo>

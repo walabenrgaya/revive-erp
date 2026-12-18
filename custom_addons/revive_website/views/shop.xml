@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Photo en ligne d'un produit ; en cas d'échec, son image Odoo prend le relais -->
+    <template id="product_photo" name="ReVive : photo en ligne">
+        <img t-att-src="record.x_photo_url" t-att-alt="record.name" t-att-class="img_class"
+             t-att-loading="loading" referrerpolicy="no-referrer"
+             t-attf-onerror="this.onerror=null;this.src='{{website.image_url(record, 'image_1024')}}'"/>
+    </template>
+
+    <template id="products_item_photo" inherit_id="website_sale.products_item" name="ReVive : photo dans la boutique">
+        <xpath expr="//span[hasclass('oe_product_image_img_wrapper_primary')]" position="before">
+            <t t-set="rv_photo" t-value="'x_photo_url' in primary_image_holder._fields and primary_image_holder.x_photo_url"/>
+            <span t-if="rv_photo" class="oe_product_image_img_wrapper oe_product_image_img_wrapper_primary d-flex h-100 justify-content-center align-items-center">
+                <t t-call="revive_website.product_photo">
+                    <t t-set="record" t-value="primary_image_holder"/>
+                    <t t-set="img_class" t-value="'oe_product_image_img h-100 w-100 rv-photo'"/>
+                    <t t-set="loading" t-value="'lazy'"/>
+                </t>
+            </span>
+        </xpath>
+        <xpath expr="//span[@t-field='primary_image_holder.image_1920']" position="attributes">
+            <attribute name="t-if">not rv_photo</attribute>
+        </xpath>
+    </template>
+
+    <template id="product_page_photo" inherit_id="website_sale.shop_product_image" name="ReVive : photo de la fiche produit">
+        <xpath expr="//div[@t-if]" position="before">
+            <t t-set="rv_photo" t-value="'x_photo_url' in product_image._fields and product_image.x_photo_url"/>
+            <div t-if="rv_photo" class="o_product_detail_img_wrapper oe_unmovable position-relative d-flex m-auto h-100 w-100">
+                <t t-call="revive_website.product_photo">
+                    <t t-set="record" t-value="product_image"/>
+                    <t t-set="img_class" t-value="'oe_unmovable product_detail_img h-100 w-100 rv-photo-full'"/>
+                    <t t-set="loading" t-value="'eager'"/>
+                </t>
+            </div>
+        </xpath>
+        <xpath expr="//div[@t-if and contains(@t-if, 'embed_code')]" position="attributes">
+            <attribute name="t-elif">product_image._name == 'product.image' and product_image.embed_code</attribute>
+            <attribute name="t-if"/>
+        </xpath>
+    </template>
+</odoo>
