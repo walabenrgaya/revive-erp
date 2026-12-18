@@ -2,7 +2,7 @@
 <odoo>
     <!--
         Tâche 15 : widget du chatbot ReVive sur toutes les pages du site.
-        Le chatbot est le workflow n8n « ReVive — Chatbot (tâche 15) » (workflows/chatbot-revive.json).
+        Le chatbot est le workflow n8n « ReVive — Chatbot (tâches 15 et 27) » (workflows/wf3_chatbot.json).
         L'URL vient du nœud Chat Trigger (mode Embedded Chat, accès public).
     -->
     <template id="revive_chat_widget" inherit_id="website.layout" name="ReVive : widget du chatbot">
