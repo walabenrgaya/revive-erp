@@ -71,7 +71,12 @@
                         <div class="rv-products">
                             <a t-foreach="products" t-as="product" t-att-href="product.website_url">
                                 <div class="rv-shot">
-                                    <img t-att-src="website.image_url(product, 'image_512')" t-att-alt="product.name" loading="lazy"/>
+                                    <t t-if="product.x_photo_url" t-call="revive_website.product_photo">
+                                        <t t-set="record" t-value="product"/>
+                                        <t t-set="img_class" t-value="'rv-photo'"/>
+                                        <t t-set="loading" t-value="'lazy'"/>
+                                    </t>
+                                    <img t-else="" t-att-src="website.image_url(product, 'image_512')" t-att-alt="product.name" loading="lazy"/>
                                 </div>
                                 <div class="rv-name" t-out="product.name"/>
                                 <div class="rv-price" t-out="prices[product.id]['price_reduce']"

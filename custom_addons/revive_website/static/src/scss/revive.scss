@@ -112,9 +112,10 @@ html:root {
 .rv-products {
     display: grid;
     gap: 1.5rem;
-    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
 
-    @media (max-width: 575px) { grid-template-columns: 1fr 1fr; gap: 1rem; }
+    @media (max-width: 991px) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @media (max-width: 575px) { gap: 1rem; }
 
     a { color: $rv-ink; text-decoration: none; }
     .rv-shot { aspect-ratio: 1; background: $rv-mist; border-radius: .75rem; overflow: hidden; margin-bottom: .75rem; }
