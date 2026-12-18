@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<odoo>
+<odoo noupdate="0">
     <!--
         Tâche 25 : passeports de démonstration pour le tableau de bord d'impact.
         Chaque numéro de série crée son passeport (tâche 18) ; les événements donnent
