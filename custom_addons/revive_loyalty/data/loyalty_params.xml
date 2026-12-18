@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="param_points_repair" model="ir.config_parameter">
+        <field name="key">revive_loyalty.points_repair</field>
+        <field name="value">50</field>
+    </record>
+    <record id="param_points_buyback" model="ir.config_parameter">
+        <field name="key">revive_loyalty.points_buyback</field>
+        <field name="value">100</field>
+    </record>
+    <record id="param_points_recycling" model="ir.config_parameter">
+        <field name="key">revive_loyalty.points_recycling</field>
+        <field name="value">30</field>
+    </record>
+</odoo>
