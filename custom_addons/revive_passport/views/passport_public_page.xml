@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Tâche 21 : page publique /passport/<jeton>, ouverte avec le QR code.
+        « passport » est le dictionnaire de _get_public_data(), pas l'enregistrement :
+        aucune donnée personnelle n'arrive jusqu'ici.
+    -->
+    <template id="passport_public_page" name="Passeport produit">
+        <t t-call="website.layout">
+            <t t-set="additional_title">Passeport produit</t>
+            <div id="wrap" class="o_revive_passport">
+                <div class="container py-4" style="max-width: 720px;">
+                    <div class="text-center mb-4">
+                        <div class="text-success fw-bold">Passeport produit ReVive</div>
+                        <h1 class="h2 mb-1" t-out="passport['model']"/>
+                        <div class="text-muted">
+                            <span t-out="passport['category']"/> · N° de série <span t-out="passport['serial']"/>
+                        </div>
+                        <span class="badge text-bg-success mt-2" t-out="passport['state']"/>
+                    </div>
+
+                    <div class="row text-center g-3 mb-4">
+                        <div class="col-6 col-md-3">
+                            <div class="border rounded p-3 h-100">
+                                <div class="h4 mb-0" t-out="passport['grade'] or '–'"/>
+                                <small class="text-muted">Grade</small>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="border rounded p-3 h-100">
+                                <div class="h4 mb-0"><t t-if="passport['battery']"><t t-out="passport['battery']"/> %</t><t t-else="">–</t></div>
+                                <small class="text-muted">Batterie</small>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="border rounded p-3 h-100">
+                                <div class="h4 mb-0"><t t-out="('%.1f' % passport['co2_kg']).replace('.', ',')"/> kg</div>
+                                <small class="text-muted">CO₂ économisé</small>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="border rounded p-3 h-100">
+                                <div class="h4 mb-0"><t t-out="('%.1f' % passport['waste_kg']).replace('.', ',')"/> kg</div>
+                                <small class="text-muted">Déchets évités</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h2 class="h4">Historique</h2>
+                    <p t-if="not passport['events']" class="text-muted">Aucun événement pour l'instant.</p>
+                    <ul class="list-unstyled border-start border-success border-2 ps-3">
+                        <li t-foreach="passport['events']" t-as="event" class="mb-3">
+                            <div>
+                                <strong t-out="event['type']"/>
+                                <span class="text-muted"> · <t t-out="event['date']"/></span>
+                                <small t-if="event['owner']" class="border rounded px-2 text-dark" t-out="event['owner']"/>
+                            </div>
+                            <div t-out="event['description']"/>
+                            <!-- La description cite souvent déjà les pièces : on évite de les répéter -->
+                            <t t-set="other_parts" t-value="[p for p in event['parts'] if p not in event['description']]"/>
+                            <small t-if="other_parts" class="text-muted">Pièces : <t t-out="', '.join(other_parts)"/></small>
+                        </li>
+                    </ul>
+
+                    <div class="text-center mt-4">
+                        <img t-att-src="passport['qr_url']" alt="QR code du passeport" width="140" height="140"/>
+                        <div><small class="text-muted">Source des facteurs CO₂ : ADEME, Base Empreinte.</small></div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>
