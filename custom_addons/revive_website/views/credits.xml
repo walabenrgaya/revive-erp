@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="photo_credits" name="ReVive : crédits photos">
+        <t t-call="website.layout">
+            <t t-set="additional_title">Crédits photos</t>
+            <div id="wrap">
+                <section class="rv-page-title">
+                    <div class="container"><h1 class="mb-0">Crédits photos</h1></div>
+                </section>
+                <section class="container py-5">
+                    <p>Ces photos viennent de Wikimedia Commons. Elles montrent les mêmes modèles, pas les appareils vendus par ReVive. Elles peuvent être recadrées à l'affichage.</p>
+                    <ul class="rv-credits">
+                        <li>
+                            <strong>iPhone 12</strong><br/>
+                            <a href="https://commons.wikimedia.org/wiki/File:IPhone_12_Green_128g.jpg" target="_blank" rel="noopener">IPhone 12 Green 128g</a>, par 茅野ふたば, licence <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener">CC BY-SA 4.0</a>
+                        </li>
+                        <li>
+                            <strong>Lenovo ThinkPad T480</strong><br/>
+                            <a href="https://commons.wikimedia.org/wiki/File:ThinkPad_T480_(2)_(cropped).jpg" target="_blank" rel="noopener">ThinkPad T480 (2) (cropped)</a>, par Elizabeth K. Joseph, licence <a href="https://creativecommons.org/licenses/by/2.0" target="_blank" rel="noopener">CC BY 2.0</a>
+                        </li>
+                        <li>
+                            <strong>Samsung Galaxy A54</strong><br/>
+                            <a href="https://commons.wikimedia.org/wiki/File:Back_of_the_Samsung_Galaxy_A54_5G_(cropped).jpg" target="_blank" rel="noopener">Back of the Samsung Galaxy A54 5G (cropped)</a>, par Hajoon0102, licence <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener">CC BY-SA 4.0</a>
+                        </li>
+                        <li>
+                            <strong>iPad 9</strong><br/>
+                            <a href="https://commons.wikimedia.org/wiki/File:IPad_9th_Generation_2024.jpg" target="_blank" rel="noopener">IPad 9th Generation 2024</a>, par Captainmorlypogi1959, licence <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener">CC BY-SA 4.0</a>
+                        </li>
+                    </ul>
+                </section>
+            </div>
+        </t>
+    </template>
+</odoo>

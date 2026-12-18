@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="0">
+    <!--
+        Appareils reconditionnés de démonstration, pour que la boutique ne soit pas vide
+        avant le premier passage du workflow 2. Photos affichées depuis
+        Wikimedia Commons (auteurs : page /credits-photos), illustration ReVive en secours.
+        Sans valeur de référence : ils n'apparaissent pas dans la liste du diagnostic.
+    -->
+    <record id="shop_ip12" model="product.template">
+        <field name="name">iPhone 12 reconditionné — Grade B — batterie 85 %</field>
+        <field name="categ_id" ref="revive_base.categ_smartphone"/>
+        <field name="type">consu</field>
+        <field name="list_price">820</field>
+        <field name="description_ecommerce">Écran et châssis en bon état, légères traces d'usage. Batterie remplacée. Contrôlé par l'atelier ReVive avant la mise en vente.</field>
+        <field name="image_1920" type="base64" file="revive_website/static/src/img/phone_notch.png"/>
+        <field name="x_photo_url">https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/IPhone_12_Green_128g.jpg/960px-IPhone_12_Green_128g.jpg</field>
+        <field name="website_sequence">1</field>
+        <field name="is_published" eval="True"/>
+    </record>
+    <record id="shop_t480" model="product.template">
+        <field name="name">Lenovo ThinkPad T480 reconditionné — Grade A — batterie 90 %</field>
+        <field name="categ_id" ref="revive_base.categ_laptop"/>
+        <field name="type">consu</field>
+        <field name="list_price">900</field>
+        <field name="description_ecommerce">Très bon état. Clavier et SSD de 256 Go remplacés. Contrôlé par l'atelier ReVive avant la mise en vente.</field>
+        <field name="image_1920" type="base64" file="revive_website/static/src/img/laptop.png"/>
+        <field name="x_photo_url">https://upload.wikimedia.org/wikipedia/commons/thumb/2/28/ThinkPad_T480_%282%29_%28cropped%29.jpg/960px-ThinkPad_T480_%282%29_%28cropped%29.jpg</field>
+        <field name="website_sequence">2</field>
+        <field name="is_published" eval="True"/>
+    </record>
+    <record id="shop_a54" model="product.template">
+        <field name="name">Samsung Galaxy A54 reconditionné — Grade B — batterie 87 %</field>
+        <field name="categ_id" ref="revive_base.categ_smartphone"/>
+        <field name="type">consu</field>
+        <field name="list_price">600</field>
+        <field name="description_ecommerce">Bon état, légères traces d'usage. Contrôlé par l'atelier ReVive avant la mise en vente.</field>
+        <field name="image_1920" type="base64" file="revive_website/static/src/img/phone_hole.png"/>
+        <field name="x_photo_url">https://upload.wikimedia.org/wikipedia/commons/thumb/7/78/Back_of_the_Samsung_Galaxy_A54_5G_%28cropped%29.jpg/960px-Back_of_the_Samsung_Galaxy_A54_5G_%28cropped%29.jpg</field>
+        <field name="website_sequence">3</field>
+        <field name="is_published" eval="True"/>
+    </record>
+    <record id="shop_ipad9" model="product.template">
+        <field name="name">iPad 9 reconditionné — Grade A — batterie 93 %</field>
+        <field name="categ_id" ref="revive_base.categ_tablet"/>
+        <field name="type">consu</field>
+        <field name="list_price">750</field>
+        <field name="description_ecommerce">Très bon état. Écran remplacé. Contrôlé par l'atelier ReVive avant la mise en vente.</field>
+        <field name="image_1920" type="base64" file="revive_website/static/src/img/tablet.png"/>
+        <field name="x_photo_url">https://upload.wikimedia.org/wikipedia/commons/thumb/e/ed/IPad_9th_Generation_2024.jpg/960px-IPad_9th_Generation_2024.jpg</field>
+        <field name="website_sequence">4</field>
+        <field name="is_published" eval="True"/>
+    </record>
+</odoo>

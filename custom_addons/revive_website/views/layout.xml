@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="brand" inherit_id="website.option_header_brand_logo" name="ReVive : logo">
+        <xpath expr="//span[@t-field='website.logo']" position="replace">
+            <span class="rv-brand">
+                <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M26.6 11.2A11.6 11.6 0 1 0 27.6 16"/><path d="M27.4 5.4v6h-6"/><rect x="12" y="10" width="8" height="12" rx="1.8"/></svg>
+                <span>ReVive</span>
+            </span>
+        </xpath>
+    </template>
+
+    <template id="footer" inherit_id="website.layout" name="ReVive : pied de page" priority="99">
+        <xpath expr="//div[@id='footer']" position="replace">
+            <div id="footer" class="o_cc o_cc5" t-if="not no_footer">
+                <div class="container rv-footer">
+                    <div class="row g-4">
+                        <div class="col-lg-5">
+                            <a href="/" class="rv-brand text-decoration-none">
+                                <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M26.6 11.2A11.6 11.6 0 1 0 27.6 16"/><path d="M27.4 5.4v6h-6"/><rect x="12" y="10" width="8" height="12" rx="1.8"/></svg>
+                                <span>ReVive</span>
+                            </a>
+                            <p class="mt-3 mb-0" style="max-width: 26rem;">Atelier de réparation et boutique d'appareils reconditionnés. Chaque appareil vendu a son passeport.</p>
+                        </div>
+                        <div class="col-6 col-lg-3 offset-lg-1">
+                            <h2>Services</h2>
+                            <ul class="list-unstyled mb-0">
+                                <li><a href="/diagnostic">Diagnostic gratuit</a></li>
+                                <li><a href="/shop">Boutique</a></li>
+                                <li><a href="/contactus">Contact</a></li>
+                                <li><a href="/credits-photos">Crédits photos</a></li>
+                            </ul>
+                        </div>
+                        <div class="col-6 col-lg-3">
+                            <h2>Mon compte</h2>
+                            <ul class="list-unstyled mb-0">
+                                <li><a href="/my">Mon espace client</a></li>
+                                <li><a href="/my/points">Mes points</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <p class="mt-4 mb-0"><small>Projet ERP de fin d'année, ISG Sousse, groupe 5.</small></p>
+                </div>
+            </div>
+        </xpath>
+    </template>
+
+    <template id="copyright" inherit_id="website.layout" name="ReVive : copyright" priority="99">
+        <xpath expr="//footer//span[hasclass('o_footer_copyright_name')]" position="replace">
+            <span class="o_footer_copyright_name me-2 small">© ReVive</span>
+        </xpath>
+    </template>
+</odoo>
