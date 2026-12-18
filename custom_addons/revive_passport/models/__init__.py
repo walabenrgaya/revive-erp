@@ -5,3 +5,4 @@ from . import stock_lot
 from . import repair_order
 from . import stock_picking
 from . import passport_chatbot
+from . import passport_wf2
