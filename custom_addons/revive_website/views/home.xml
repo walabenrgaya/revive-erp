@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="home" name="ReVive : accueil">
+        <t t-call="website.layout">
+            <t t-set="additional_title">Réparation et appareils reconditionnés</t>
+            <div id="wrap" class="rv-home">
+
+                <section class="rv-hero">
+                    <div class="container">
+                        <div class="row align-items-center g-4 g-lg-5">
+                            <div class="col-lg-9">
+                                <h1>Votre appareil est cassé&#160;? Envoyez une photo, recevez un prix.</h1>
+                                <p class="rv-lead mt-3">ReVive analyse vos photos, puis vous propose une réparation ou un rachat. Le diagnostic est gratuit.</p>
+                                <div class="d-flex flex-wrap gap-2 mt-4">
+                                    <a href="/diagnostic" class="btn btn-primary btn-lg">Faire un diagnostic gratuit</a>
+                                    <a href="/shop" class="btn btn-outline-primary btn-lg">Voir la boutique</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section>
+                    <div class="container">
+                        <h2 class="mb-4">De la panne à la solution</h2>
+                        <ol class="rv-steps">
+                            <li>
+                                <h3>Décrivez la panne</h3>
+                                <p>Choisissez votre modèle et ajoutez une ou plusieurs photos bien nettes.</p>
+                            </li>
+                            <li>
+                                <h3>Recevez notre proposition</h3>
+                                <p>Un devis de réparation ou une offre de rachat arrive par e-mail. Si les photos ne suffisent pas, un technicien prend le relais.</p>
+                            </li>
+                            <li>
+                                <h3>Acceptez en un clic</h3>
+                                <p>Le bouton de l'e-mail confirme votre choix. L'atelier s'occupe de la suite.</p>
+                            </li>
+                        </ol>
+                    </div>
+                </section>
+
+                <section class="rv-rule">
+                    <div class="container">
+                        <div class="row g-4 g-lg-5 align-items-center">
+                            <div class="col-lg-5">
+                                <h2>Réparer ou racheter&#160;? Une règle simple.</h2>
+                                <p class="rv-muted mb-0">Nous comparons le coût de la réparation à la valeur de votre appareil en bon état. Sous la moitié, nous réparons. Au-delà, nous vous le rachetons pour lui donner une seconde vie.</p>
+                            </div>
+                            <div class="col-lg-7">
+                                <p class="rv-scale-mark">50&#160;% de la valeur</p>
+                                <div class="rv-scale">
+                                    <div>Réparation<small>L'appareil vous est rendu</small></div>
+                                    <div>Rachat<small>Vous recevez une offre</small></div>
+                                </div>
+                                <ul class="rv-examples">
+                                    <li><span>Exemple&#160;: iPhone 12, écran cassé</span><strong>27&#160;%, réparation</strong></li>
+                                    <li><span>Exemple&#160;: Galaxy A54, quatre pièces à changer</span><strong>57&#160;%, rachat</strong></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section t-if="products">
+                    <div class="container">
+                        <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+                            <h2 class="mb-0">Reconditionnés par l'atelier</h2>
+                            <a href="/shop">Toute la boutique</a>
+                        </div>
+                        <div class="rv-products">
+                            <a t-foreach="products" t-as="product" t-att-href="product.website_url">
+                                <div class="rv-shot">
+                                    <img t-att-src="website.image_url(product, 'image_512')" t-att-alt="product.name" loading="lazy"/>
+                                </div>
+                                <div class="rv-name" t-out="product.name"/>
+                                <div class="rv-price" t-out="prices[product.id]['price_reduce']"
+                                     t-options="{'widget': 'monetary', 'display_currency': website.currency_id}"/>
+                            </a>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="rv-points">
+                    <div class="container">
+                        <div class="row g-4 g-lg-5 align-items-center">
+                            <div class="col-lg-6">
+                                <h2>Chaque geste rapporte des points</h2>
+                                <p>Ils s'utilisent comme réduction dans la boutique. Suivez votre solde dans votre espace client.</p>
+                                <a href="/my/points" class="btn btn-outline-primary">Voir mes points</a>
+                            </div>
+                            <div class="col-lg-6">
+                                <ul>
+                                    <li><span>Faire réparer un appareil</span><strong><t t-out="points['repair']"/> points</strong></li>
+                                    <li><span>Nous revendre un appareil</span><strong><t t-out="points['buyback']"/> points</strong></li>
+                                    <li><span>Déposer un appareil à recycler</span><strong><t t-out="points['recycling']"/> points</strong></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section t-if="impact['devices']" class="rv-impact">
+                    <div class="container">
+                        <h2 class="mb-4">Ce que l'atelier a déjà évité</h2>
+                        <div class="rv-figures">
+                            <div><div class="rv-figure" t-out="impact['devices']"/><div class="mt-2">appareils remis en circulation</div></div>
+                            <div><div class="rv-figure"><t t-out="impact['co2']"/>&#160;kg</div><div class="mt-2">de CO₂, d'après l'ADEME (Base Empreinte)</div></div>
+                            <div><div class="rv-figure"><t t-out="impact['waste']"/>&#160;kg</div><div class="mt-2">de déchets électroniques, estimation</div></div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </t>
+    </template>
+</odoo>

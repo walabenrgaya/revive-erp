@@ -1,0 +1,167 @@
+$rv-green: #1b7f5c;
+$rv-copper: #b85c22;
+$rv-ink: #10261e;
+$rv-mist: #edf3f0;
+$rv-line: #d3dfd9;
+
+// html:root : plus fort que le :root de la feuille de style du chatbot, chargée après
+html:root {
+    --chat--color-primary: #{$rv-green};
+    --chat--color--primary: #{$rv-green};
+    --chat--color-secondary: #{$rv-green};
+    --chat--color--secondary: #{$rv-green};
+    --chat--toggle--background: #{$rv-green};
+    --chat--toggle--hover--background: #{darken($rv-green, 6%)};
+    --chat--toggle--active--background: #{darken($rv-green, 10%)};
+}
+
+#wrapwrap h1, #wrapwrap h2 { font-weight: 700; letter-spacing: -.02em; }
+
+// Une seule liste de prix pour les visiteurs : le choix « Benelux » d'Odoo n'a pas de sens ici
+.o_pricelist_dropdown { display: none !important; }
+
+// ---- En-tête ----
+#wrapwrap > header .navbar-brand.logo { display: inline-flex; align-items: center; height: auto; padding-block: 0; }
+
+.rv-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    color: $rv-ink;
+    font-weight: 700;
+    font-size: 1.375rem;
+    letter-spacing: -.02em;
+
+    svg { width: 2rem; height: 2rem; color: $rv-green; }
+}
+
+#wrapwrap > header .nav-link[href="/diagnostic"] {
+    background: $rv-green;
+    color: #fff !important;
+    border-radius: .5rem;
+    padding-inline: 1rem !important;
+    font-weight: 600;
+
+    &:hover, &:focus { background: darken($rv-green, 6%); }
+}
+
+// ---- Accueil ----
+.rv-home {
+    h1, h2 { text-wrap: balance; letter-spacing: -.025em; font-weight: 700; }
+    h2 { font-size: clamp(1.6rem, 3.2vw, 2.25rem); }
+    p { text-wrap: pretty; }
+
+    section { padding-block: clamp(3rem, 7vw, 5.5rem); }
+}
+
+.rv-hero {
+    background: $rv-mist;
+
+    h1 { font-size: clamp(2.1rem, 5vw, 3.5rem); line-height: 1.06; color: $rv-ink; }
+    .rv-lead { font-size: 1.15rem; max-width: 34rem; color: lighten($rv-ink, 18%); }
+}
+
+// Photos en ligne : cadrées par le haut pour garder l'appareil entier ou son appareil photo
+#wrapwrap img.rv-photo { object-fit: cover; object-position: center top; }
+#wrapwrap img.rv-photo-full { object-fit: contain; max-height: 36rem; }
+.rv-credits { padding-left: 1.1rem; li { margin-bottom: 1rem; } }
+
+.rv-steps {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    counter-reset: rv;
+    display: grid;
+    gap: 2rem;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+
+    li { counter-increment: rv; padding-top: 1.25rem; border-top: 2px solid $rv-green; }
+    li::before { content: counter(rv); font-weight: 700; font-size: 1.5rem; color: $rv-green; }
+    h3 { font-size: 1.15rem; font-weight: 700; margin: .25rem 0 .4rem; }
+    p { margin: 0; color: lighten($rv-ink, 18%); }
+}
+
+// Règle des 50 % : réparer ou racheter
+.rv-rule { background: $rv-ink; color: #fff;
+    h2 { color: #fff; }
+    .rv-muted { color: rgba(#fff, .78); }
+}
+.rv-scale {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-top: 1rem;
+
+    div { padding: 1.25rem; font-weight: 700; }
+    div:first-child { background: $rv-green; border-radius: .75rem 0 0 .75rem; }
+    div:nth-child(2) { background: $rv-copper; border-radius: 0 .75rem .75rem 0; text-align: right; }
+    small { display: block; font-weight: 400; }
+}
+.rv-scale-mark { text-align: center; font-variant-numeric: tabular-nums; margin-bottom: 0; font-weight: 700; }
+.rv-examples {
+    list-style: none; padding: 0; margin: 1.5rem 0 0;
+    li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1.5rem; padding: .8rem 0; border-top: 1px solid rgba(#fff, .18); }
+    strong { font-variant-numeric: tabular-nums; }
+}
+
+.rv-impact {
+    .rv-figures { display: grid; gap: 1.5rem 2.5rem; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
+    .rv-figure { font-size: clamp(2.25rem, 5vw, 3.25rem); font-weight: 700; line-height: 1; color: $rv-green; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+}
+
+.rv-products {
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+
+    @media (max-width: 575px) { grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+    a { color: $rv-ink; text-decoration: none; }
+    .rv-shot { aspect-ratio: 1; background: $rv-mist; border-radius: .75rem; overflow: hidden; margin-bottom: .75rem; }
+    img { width: 100%; height: 100%; object-fit: contain; transition: transform .25s ease; }
+    a:hover img { transform: scale(1.03); }
+    .rv-name { font-weight: 600; line-height: 1.3; }
+    .rv-price { color: $rv-green; font-weight: 700; font-variant-numeric: tabular-nums; }
+}
+
+.rv-points {
+    background: $rv-mist;
+    ul { list-style: none; padding: 0; margin: 0; }
+    li { display: flex; justify-content: space-between; gap: 1rem; padding: .9rem 0; border-bottom: 1px solid $rv-line; }
+    strong { color: $rv-green; white-space: nowrap; font-variant-numeric: tabular-nums; }
+}
+
+// ---- Diagnostic ----
+.rv-diagnostic {
+    background: $rv-mist;
+    form { background: #fff; border: 1px solid $rv-line; border-radius: 1rem; padding: clamp(1.25rem, 4vw, 2.25rem); }
+    label { font-weight: 600; margin-bottom: .35rem; }
+    input[type="file"] { padding: 1.1rem; border-style: dashed; background: $rv-mist; }
+    .s_website_form_send { width: 100%; }
+}
+.rv-promise { list-style: none; padding: 0; margin: 0 0 1.75rem; display: flex; flex-wrap: wrap; gap: .4rem 1.5rem;
+    li { display: flex; align-items: center; gap: .45rem; }
+    i { color: $rv-green; }
+}
+
+// ---- Contact ----
+.rv-page-title { background: $rv-mist; padding-block: 2.5rem; }
+.rv-aside {
+    background: $rv-mist; border-radius: 1rem; padding: 1.5rem;
+    h2 { font-size: 1.15rem; }
+    div + div { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid $rv-line; }
+    p { margin-bottom: .5rem; }
+}
+
+// ---- Pied de page ----
+.rv-footer {
+    padding-block: 3rem 2rem;
+    .rv-brand { color: #fff; svg { color: #6fd0ab; } }
+    a:not(.rv-brand) { color: rgba(#fff, .85); &:hover { color: #fff; } }
+    h2 { font-size: 1rem; font-weight: 700; color: #fff; }
+    li { margin-bottom: .35rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rv-products img { transition: none; }
+}
