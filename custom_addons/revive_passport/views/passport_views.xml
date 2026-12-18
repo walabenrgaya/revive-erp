@@ -27,6 +27,8 @@
         <field name="arch" type="xml">
             <form string="Passeport produit">
                 <header>
+                    <button name="%(action_report_passport_label)d" type="action"
+                            string="Imprimer l'étiquette" class="btn-primary"/>
                     <field name="state" widget="statusbar"
                            statusbar_visible="in_repair,for_sale,sold"/>
                 </header>
@@ -44,7 +46,8 @@
                         </group>
                         <group string="Page publique">
                             <field name="token" groups="revive_passport.group_revive_manager"/>
-                            <field name="qr_url" widget="url"/>
+                            <field name="qr_url" widget="image_url" string="QR code"
+                                   options="{'size': [160, 160]}"/>
                         </group>
                     </group>
                     <notebook>
