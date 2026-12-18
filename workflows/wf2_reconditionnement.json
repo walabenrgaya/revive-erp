@@ -1,0 +1,882 @@
+{
+  "id": "reviveWf2Main001",
+  "name": "WF2 - Reconditionnement (tâche 14)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "revive-refurbish",
+        "options": {}
+      },
+      "id": "7b2e0f14-0001-4c1a-9d2e-000000000001",
+      "name": "Ordre terminé",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "5e1d7c2a-9b84-4f3e-a6d1-2c0f8e4b7a14"
+    },
+    {
+      "parameters": {
+        "authentication": "odooApi",
+        "resource": "custom",
+        "operation": "getAll",
+        "customResource": {
+          "__rl": true,
+          "value": "repair.order",
+          "mode": "id"
+        },
+        "limit": 1,
+        "options": {
+          "fieldsList": "name,product_id,lot_id,x_grade,x_battery_health,x_irreparable,x_intervention_type"
+        },
+        "filters": {
+          "filter": [
+            {
+              "fieldName": "id",
+              "operator": "equal",
+              "value": "={{ $('Ordre terminé').first().json.body._id }}"
+            }
+          ]
+        }
+      },
+      "id": "7b2e0f14-0002-4c1a-9d2e-000000000002",
+      "name": "Lire ordre",
+      "type": "n8n-nodes-base.odoo",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ],
+      "credentials": {
+        "odooApi": {
+          "id": "odooReviveApi01",
+          "name": "Odoo ReVive (n8n@revive.local)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "odooApi",
+        "resource": "custom",
+        "operation": "getAll",
+        "customResource": {
+          "__rl": true,
+          "value": "stock.lot",
+          "mode": "id"
+        },
+        "limit": 1,
+        "options": {
+          "fieldsList": "name,x_passport_id"
+        },
+        "filters": {
+          "filter": [
+            {
+              "fieldName": "id",
+              "operator": "equal",
+              "value": "={{ $json.lot_id[0] }}"
+            }
+          ]
+        }
+      },
+      "id": "7b2e0f14-0003-4c1a-9d2e-000000000003",
+      "name": "Lire numéro de série",
+      "type": "n8n-nodes-base.odoo",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ],
+      "credentials": {
+        "odooApi": {
+          "id": "odooReviveApi01",
+          "name": "Odoo ReVive (n8n@revive.local)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://odoo:8069/json/2/revive.passport/get_passport_data",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Odoo-Database",
+              "value": "db_projet"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ ids: [$json.x_passport_id[0]] }) }}",
+        "options": {}
+      },
+      "id": "7b2e0f14-0004-4c1a-9d2e-000000000004",
+      "name": "Lire passeport",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        300
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "odooReviveJson2001",
+          "name": "Odoo ReVive JSON-2 (n8n)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "odooApi",
+        "resource": "custom",
+        "operation": "getAll",
+        "customResource": {
+          "__rl": true,
+          "value": "product.product",
+          "mode": "id"
+        },
+        "limit": 1,
+        "options": {
+          "fieldsList": "name,x_reference_value,categ_id,product_tmpl_id"
+        },
+        "filters": {
+          "filter": [
+            {
+              "fieldName": "id",
+              "operator": "equal",
+              "value": "={{ $('Lire ordre').first().json.product_id[0] }}"
+            }
+          ]
+        }
+      },
+      "id": "7b2e0f14-0005-4c1a-9d2e-000000000005",
+      "name": "Lire modèle",
+      "type": "n8n-nodes-base.odoo",
+      "typeVersion": 2,
+      "position": [
+        880,
+        300
+      ],
+      "credentials": {
+        "odooApi": {
+          "id": "odooReviveApi01",
+          "name": "Odoo ReVive (n8n@revive.local)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Tout ce dont les deux branches ont besoin, lu une seule fois\nconst ordre = $('Lire ordre').first().json;\nconst passeport = $('Lire passeport').first().json;\nconst modele = $('Lire modèle').first().json;\nif (ordre.x_intervention_type !== 'refurbish') throw new Error('Ordre ' + ordre.name + \" : ce n'est pas un reconditionnement\");\nconst pieces = (passeport.events || []).filter(e => e.type === 'repair').flatMap(e => e.parts);\nreturn [{ json: {\n  ordre_id: ordre.id,\n  ordre: ordre.name,\n  irreparable: ordre.x_irreparable === true,\n  passport_id: $('Lire numéro de série').first().json.x_passport_id[0],\n  numero: passeport.serial,\n  modele: modele.name,\n  produit_modele_id: modele.id,\n  categorie_produit_id: modele.categ_id ? modele.categ_id[0] : false,\n  categorie: passeport.category || (modele.categ_id ? modele.categ_id[1] : ''),\n  valeur_reference: modele.x_reference_value || 0,\n  grade: ordre.x_grade || passeport.grade || 'C',\n  batterie: ordre.x_battery_health || passeport.battery || 0,\n  pieces_changees: [...new Set(pieces)],\n} }];"
+      },
+      "id": "7b2e0f14-0006-4c1a-9d2e-000000000006",
+      "name": "Préparer données",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.irreparable }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "false",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Reconditionné"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.irreparable }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Donneur"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7b2e0f14-0007-4c1a-9d2e-000000000007",
+      "name": "Irréparable ?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1320,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "odooApi",
+        "resource": "custom",
+        "operation": "getAll",
+        "customResource": {
+          "__rl": true,
+          "value": "sale.order.line",
+          "mode": "id"
+        },
+        "limit": 200,
+        "options": {
+          "fieldsList": "name,price_unit,state"
+        },
+        "filters": {
+          "filter": [
+            {
+              "fieldName": "product_id",
+              "operator": "equal",
+              "value": "={{ $json.produit_modele_id }}"
+            }
+          ]
+        }
+      },
+      "id": "7b2e0f14-0010-4c1a-9d2e-000000000010",
+      "name": "Ventes passées",
+      "type": "n8n-nodes-base.odoo",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        120
+      ],
+      "credentials": {
+        "odooApi": {
+          "id": "odooReviveApi01",
+          "name": "Odoo ReVive (n8n@revive.local)"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "authentication": "odooApi",
+        "resource": "custom",
+        "operation": "getAll",
+        "customResource": {
+          "__rl": true,
+          "value": "revive.device.category",
+          "mode": "id"
+        },
+        "limit": 1,
+        "options": {
+          "fieldsList": "name,co2_saved_kg,waste_saved_kg"
+        },
+        "filters": {
+          "filter": [
+            {
+              "fieldName": "name",
+              "operator": "equal",
+              "value": "={{ $('Préparer données').first().json.categorie }}"
+            }
+          ]
+        }
+      },
+      "id": "7b2e0f14-0011-4c1a-9d2e-000000000011",
+      "name": "Lire catégorie",
+      "type": "n8n-nodes-base.odoo",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        120
+      ],
+      "credentials": {
+        "odooApi": {
+          "id": "odooReviveApi01",
+          "name": "Odoo ReVive (n8n@revive.local)"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Prix moyen, minimum et maximum des ventes passées du même modèle, par grade\nconst d = $('Préparer données').first().json;\nconst lignes = $('Ventes passées').all().map(i => i.json)\n  .filter(l => l.price_unit > 0 && ['sale', 'done'].includes(l.state));\nconst stats = (liste) => {\n  const prix = liste.map(l => l.price_unit);\n  if (!prix.length) return null;\n  return { nombre: prix.length, moyenne: Math.round(prix.reduce((a, b) => a + b, 0) / prix.length),\n           minimum: Math.min(...prix), maximum: Math.max(...prix) };\n};\nconst parGrade = {};\nfor (const g of ['A', 'B', 'C']) {\n  const s = stats(lignes.filter(l => new RegExp('grade\\\\s*' + g + '\\\\b', 'i').test(l.name || '')));\n  if (s) parGrade[g] = s;\n}\nconst categorie = $('Lire catégorie').first().json;\nreturn [{ json: { ...d, ventes: stats(lignes), ventes_par_grade: parGrade,\n  co2_economise_kg: categorie.co2_saved_kg || 0, dechets_evites_kg: categorie.waste_saved_kg || 0 } }];"
+      },
+      "id": "7b2e0f14-0012-4c1a-9d2e-000000000012",
+      "name": "Statistiques de prix",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1980,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "hasOutputParser": true,
+        "text": "=Appareil : {{ $json.modele }}\nGrade : {{ $json.grade }}\nBatterie : {{ $json.batterie }} %\nPièces changées : {{ $json.pieces_changees.join(', ') || 'aucune' }}\nValeur de référence (neuf) : {{ $json.valeur_reference }} TND\nVentes passées (tous grades) : {{ JSON.stringify($json.ventes) }}\nVentes passées par grade : {{ JSON.stringify($json.ventes_par_grade) }}",
+        "options": {
+          "systemMessage": "Tu fixes le prix de vente en dinars tunisiens (TND) d'un appareil reconditionné vendu par ReVive.\nAppuie-toi d'abord sur les ventes passées du même grade, puis sur toutes les ventes du modèle. Un meilleur grade et une meilleure batterie justifient un prix plus haut.\nRéponds UNIQUEMENT avec un objet JSON : \"prix\" (un nombre entier en TND) et \"justification\" (une phrase en français qui cite les chiffres utilisés)."
+        }
+      },
+      "id": "7b2e0f14-0013-4c1a-9d2e-000000000013",
+      "name": "IA prix",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        2200,
+        120
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "7b2e0f14-0014-4c1a-9d2e-000000000014",
+      "name": "Gemini",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        2200,
+        340
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "geminiReviveApi01",
+          "name": "Google Gemini ReVive"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"prix\": { \"type\": \"number\" },\n    \"justification\": { \"type\": \"string\" }\n  },\n  \"required\": [\"prix\", \"justification\"]\n}"
+      },
+      "id": "7b2e0f14-0015-4c1a-9d2e-000000000015",
+      "name": "Format prix",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        2340,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// L'IA a échoué : prix = moyenne des ventes passées (du même grade si possible)\nconst d = $('Statistiques de prix').first().json;\nconst ref = d.ventes_par_grade[d.grade] || d.ventes;\nconst prix = ref ? ref.moyenne : Math.round(d.valeur_reference * 0.6);\nreturn [{ json: { output: { prix, justification: ref\n  ? `IA indisponible : moyenne de ${ref.nombre} vente(s) passée(s).`\n  : 'IA indisponible et aucune vente passée : 60 % de la valeur de référence.' }, secours: true } }];"
+      },
+      "id": "7b2e0f14-0016-4c1a-9d2e-000000000016",
+      "name": "Prix de secours",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2420,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// L'IA propose, la règle métier décide : prix entre 40 % et 85 % de la valeur de référence\nconst d = $('Statistiques de prix').first().json;\nconst ia = $input.first().json.output || {};\nif (!(d.valeur_reference > 0)) throw new Error('Modèle ' + d.modele + ' sans valeur de référence');\nconst minimum = Math.round(d.valeur_reference * 0.40);\nconst maximum = Math.round(d.valeur_reference * 0.85);\nconst propose = Number(ia.prix);\nconst prix = Number.isFinite(propose) && propose > 0 ? Math.min(Math.max(Math.round(propose), minimum), maximum) : minimum;\nreturn [{ json: { ...d, prix_propose: propose, prix, prix_minimum: minimum, prix_maximum: maximum,\n  prix_borne: prix !== Math.round(propose), justification: ia.justification || '', prix_secours: $input.first().json.secours === true } }];"
+      },
+      "id": "7b2e0f14-0017-4c1a-9d2e-000000000017",
+      "name": "Garde-fou prix",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2640,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "hasOutputParser": true,
+        "text": "=Appareil : {{ $json.modele }}\nCatégorie : {{ $json.categorie }}\nGrade : {{ $json.grade }}\nBatterie : {{ $json.batterie }} %\nPièces changées : {{ $json.pieces_changees.join(', ') || 'aucune' }}\nPrix : {{ $json.prix }} TND\nCO2 économisé par rapport au neuf : {{ $json.co2_economise_kg }} kg",
+        "options": {
+          "systemMessage": "Tu rédiges la fiche produit d'un appareil reconditionné pour la boutique en ligne ReVive, en français.\nRéponds UNIQUEMENT avec un objet JSON :\n- \"titre\" : exactement au format « <modèle> reconditionné — Grade <grade> — batterie <batterie> % ».\n- \"description\" : 3 à 5 phrases honnêtes : pièces changées (ou aucune), tests réalisés (écran, batterie, charge, boutons, caméra), défauts esthétiques attendus pour ce grade (A : comme neuf ; B : légères rayures ; C : rayures et marques visibles), CO2 économisé.\nN'invente aucune pièce, aucune garantie et aucun chiffre absent des données."
+        }
+      },
+      "id": "7b2e0f14-0018-4c1a-9d2e-000000000018",
+      "name": "IA fiche produit",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        2860,
+        120
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"titre\": { \"type\": \"string\" },\n    \"description\": { \"type\": \"string\" }\n  },\n  \"required\": [\"titre\", \"description\"]\n}"
+      },
+      "id": "7b2e0f14-0019-4c1a-9d2e-000000000019",
+      "name": "Format fiche",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        3000,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// L'IA a échoué : fiche simple à partir des données\nconst d = $('Garde-fou prix').first().json;\nconst pieces = d.pieces_changees.length ? 'Pièces changées : ' + d.pieces_changees.join(', ') + '.' : 'Aucune pièce changée.';\nreturn [{ json: { output: {\n  titre: `${d.modele} reconditionné — Grade ${d.grade} — batterie ${d.batterie} %`,\n  description: `${d.modele} reconditionné par ReVive, grade ${d.grade}, batterie à ${d.batterie} %. ${pieces} Écran, batterie, charge et boutons testés. ${d.co2_economise_kg} kg de CO2 économisés par rapport à un appareil neuf.` } } }];"
+      },
+      "id": "7b2e0f14-0020-4c1a-9d2e-000000000020",
+      "name": "Fiche de secours",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3080,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const d = $('Garde-fou prix').first().json;\nconst fiche = $input.first().json.output;\nconst esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nreturn [{ json: {\n  name: fiche.titre,\n  list_price: d.prix,\n  categ_id: d.categorie_produit_id,\n  sale_ok: true,\n  is_published: true,\n  is_storable: true,\n  tracking: 'serial',\n  description_sale: fiche.description,\n  description_ecommerce: `<p>${esc(fiche.description)}</p>`,\n} }];"
+      },
+      "id": "7b2e0f14-0021-4c1a-9d2e-000000000021",
+      "name": "Préparer produit",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3300,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "odooApi",
+        "resource": "custom",
+        "operation": "create",
+        "customResource": {
+          "__rl": true,
+          "value": "product.template",
+          "mode": "id"
+        },
+        "fieldsToSend": {
+          "mappingMode": "autoMapInputData",
+          "value": null,
+          "matchingColumns": [],
+          "schema": []
+        }
+      },
+      "id": "7b2e0f14-0022-4c1a-9d2e-000000000022",
+      "name": "Créer produit",
+      "type": "n8n-nodes-base.odoo",
+      "typeVersion": 2,
+      "position": [
+        3520,
+        120
+      ],
+      "credentials": {
+        "odooApi": {
+          "id": "odooReviveApi01",
+          "name": "Odoo ReVive (n8n@revive.local)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "odooApi",
+        "resource": "custom",
+        "operation": "getAll",
+        "customResource": {
+          "__rl": true,
+          "value": "product.product",
+          "mode": "id"
+        },
+        "limit": 200,
+        "options": {
+          "fieldsList": "name"
+        },
+        "filters": {
+          "filter": [
+            {
+              "fieldName": "categ_id.name",
+              "operator": "equal",
+              "value": "Pièces détachées"
+            }
+          ]
+        }
+      },
+      "id": "7b2e0f14-0030-4c1a-9d2e-000000000030",
+      "name": "Lire pièces",
+      "type": "n8n-nodes-base.odoo",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        480
+      ],
+      "credentials": {
+        "odooApi": {
+          "id": "odooReviveApi01",
+          "name": "Odoo ReVive (n8n@revive.local)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Pièces récupérables selon le modèle et la catégorie de l'appareil\nconst d = $('Préparer données').first().json;\nconst catalogue = $('Lire pièces').all().map(i => i.json);\nconst modele = d.modele.toLowerCase();\n// Pièce propre à un modèle : « Écran Galaxy A54 » -> « galaxy a54 », comparé au nom du modèle\nconst prefixes = /^(écran|batterie|caméra arrière|clavier)\\s+/i;\nconst propres = catalogue.filter(p => prefixes.test(p.name) && modele.includes(p.name.replace(prefixes, '').toLowerCase()));\n// Pièces standard selon la catégorie\nconst standard = {\n  'Ordinateur portable': ['SSD 256 Go', 'RAM 8 Go DDR4'],\n  'Smartphone': modele.includes('iphone') ? [] : ['Connecteur de charge USB-C'],\n  'Tablette': [],\n}[d.categorie] || [];\nconst communes = catalogue.filter(p => standard.includes(p.name));\nconst pieces = [...new Map([...propres, ...communes].map(p => [p.id, p])).values()];\nreturn [{ json: { ...d, pieces: pieces.map(p => ({ id: p.id, nom: p.name })) } }];"
+      },
+      "id": "7b2e0f14-0031-4c1a-9d2e-000000000031",
+      "name": "Pièces récupérables",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://odoo:8069/json/2/revive.passport/wf2_add_parts",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Odoo-Database",
+              "value": "db_projet"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ ids: [$json.passport_id], part_ids: $json.pieces.map(p => p.id) }) }}",
+        "options": {}
+      },
+      "id": "7b2e0f14-0032-4c1a-9d2e-000000000032",
+      "name": "Ajouter pièces au stock",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1980,
+        480
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "odooReviveJson2001",
+          "name": "Odoo ReVive JSON-2 (n8n)"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Ordre terminé": {
+      "main": [
+        [
+          {
+            "node": "Lire ordre",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lire ordre": {
+      "main": [
+        [
+          {
+            "node": "Lire numéro de série",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lire numéro de série": {
+      "main": [
+        [
+          {
+            "node": "Lire passeport",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lire passeport": {
+      "main": [
+        [
+          {
+            "node": "Lire modèle",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lire modèle": {
+      "main": [
+        [
+          {
+            "node": "Préparer données",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Préparer données": {
+      "main": [
+        [
+          {
+            "node": "Irréparable ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ventes passées": {
+      "main": [
+        [
+          {
+            "node": "Lire catégorie",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lire catégorie": {
+      "main": [
+        [
+          {
+            "node": "Statistiques de prix",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Statistiques de prix": {
+      "main": [
+        [
+          {
+            "node": "IA prix",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prix de secours": {
+      "main": [
+        [
+          {
+            "node": "Garde-fou prix",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Garde-fou prix": {
+      "main": [
+        [
+          {
+            "node": "IA fiche produit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fiche de secours": {
+      "main": [
+        [
+          {
+            "node": "Préparer produit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Préparer produit": {
+      "main": [
+        [
+          {
+            "node": "Créer produit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lire pièces": {
+      "main": [
+        [
+          {
+            "node": "Pièces récupérables",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pièces récupérables": {
+      "main": [
+        [
+          {
+            "node": "Ajouter pièces au stock",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Irréparable ?": {
+      "main": [
+        [
+          {
+            "node": "Ventes passées",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Lire pièces",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IA prix": {
+      "main": [
+        [
+          {
+            "node": "Garde-fou prix",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prix de secours",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IA fiche produit": {
+      "main": [
+        [
+          {
+            "node": "Préparer produit",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fiche de secours",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "IA prix",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "IA fiche produit",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format prix": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "IA prix",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format fiche": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "IA fiche produit",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": []
+}
