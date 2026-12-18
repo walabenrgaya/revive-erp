@@ -30,6 +30,7 @@ Les noms ci-dessous ne changent plus sans l'accord de toute l'équipe.
 | `co2_saved_kg` | Float, calculé et stocké | CO₂ économisé |
 | `waste_saved_kg` | Float, calculé et stocké | Déchets évités |
 | `qr_url` | Char, calculé | Adresse de l'image du QR code |
+| `saved_date` | Datetime, calculé et stocké | Date de la remise en vente ou de la réparation qui a sauvé l'appareil (tableau de bord d'impact, tâche 25) |
 
 Valeurs de `state` :
 
