@@ -77,12 +77,51 @@ class Passport(models.Model):
     def _compute_qr_url(self):
         # Pas stocké : l'adresse du site (web.base.url) peut changer, par exemple pour le scan
         # depuis un téléphone (tâche 21).
-        base_url = self.get_base_url()
         for passport in self:
-            public_url = f"{base_url}/passport/{passport.token}"
             passport.qr_url = (
                 "/report/barcode/?barcode_type=QR&width=200&height=200&value="
-                + quote(public_url, safe=""))
+                + quote(passport._get_public_url(), safe=""))
+
+    def _get_public_url(self):
+        """Adresse complète de la page publique, celle que le QR code contient."""
+        self.ensure_one()
+        return f"{self.get_base_url()}/passport/{self.token}"
+
+    def _get_public_data(self):
+        """Les seules données envoyées à la page publique (docs/passport.md §7).
+
+        Le template reçoit ce dictionnaire et jamais le passeport lui-même : un nom ou
+        un e-mail ne peut donc pas s'afficher, même si le template est modifié.
+        """
+        self.ensure_one()
+        states = dict(self._fields["state"].selection)
+        event_types = dict(self.event_ids._fields["event_type"].selection)
+        owners = {}
+        events = []
+        for event in self.event_ids.sorted(lambda e: (e.date, e.id)):
+            owner = False
+            if event.partner_id:
+                number = owners.setdefault(event.partner_id.id, len(owners) + 1)
+                owner = f"Propriétaire {number}"
+            events.append({
+                "date": event.date.strftime("%d/%m/%Y"),
+                "type": event_types[event.event_type],
+                "description": event.description or "",
+                "parts": event.part_ids.mapped("name"),
+                "owner": owner,
+            })
+        return {
+            "serial": "••••" + (self.name[-4:] if len(self.name) > 4 else ""),
+            "model": self.product_id.name,
+            "category": self.category_id.name or "",
+            "state": states[self.state],
+            "grade": self.grade or "",
+            "battery": self.battery_health,
+            "co2_kg": self.co2_saved_kg,
+            "waste_kg": self.waste_saved_kg,
+            "qr_url": self.qr_url,
+            "events": events,
+        }
 
     @api.model
     def _category_for_product(self, product):
