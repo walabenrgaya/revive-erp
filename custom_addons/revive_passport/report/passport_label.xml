@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Tâche 21 : étiquette à coller sur l'appareil (100 x 60 mm) -->
+    <record id="paperformat_passport_label" model="report.paperformat">
+        <field name="name">Étiquette passeport ReVive</field>
+        <field name="format">custom</field>
+        <field name="page_width">100</field>
+        <field name="page_height">60</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">4</field>
+        <field name="margin_bottom">2</field>
+        <field name="margin_left">4</field>
+        <field name="margin_right">4</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">96</field>
+        <field name="disable_shrinking" eval="True"/>
+    </record>
+
+    <record id="action_report_passport_label" model="ir.actions.report">
+        <field name="name">Étiquette passeport</field>
+        <field name="model">revive.passport</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">revive_passport.report_passport_label</field>
+        <field name="report_file">revive_passport.report_passport_label</field>
+        <field name="print_report_name">'Étiquette %s' % (object.name)</field>
+        <field name="paperformat_id" ref="paperformat_passport_label"/>
+        <field name="binding_model_id" ref="model_revive_passport"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_passport_label">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.basic_layout">
+                    <div class="page" style="position: relative; height: 50mm; font-family: Arial, sans-serif; page-break-inside: avoid;">
+                        <!-- Positions fixes et pas un tableau : Odoo ajoute des bordures aux tableaux -->
+                        <div style="position: absolute; left: 0; top: 0; width: 42mm;">
+                            <!-- Image créée dans le PDF : aucun accès réseau nécessaire -->
+                            <div t-out="doc._get_public_url()"
+                                 t-options="{'widget': 'barcode', 'symbology': 'QR', 'width': 400, 'height': 400, 'img_style': 'width: 42mm; height: 42mm;'}"/>
+                        </div>
+                        <div style="position: absolute; left: 44mm; top: 2mm; width: 44mm;">
+                            <div style="font-size: 18px; font-weight: bold; color: #1b7f5c;">ReVive</div>
+                            <div style="font-size: 14px; font-weight: bold; margin-top: 2mm;" t-out="doc.product_id.name"/>
+                            <div style="font-size: 11px; margin-top: 2mm;">N° de série</div>
+                            <div style="font-size: 13px; font-weight: bold;" t-out="doc.name"/>
+                            <div style="font-size: 13px; margin-top: 2mm;">
+                                Grade : <strong t-out="doc.grade or 'non classé'"/>
+                            </div>
+                        </div>
+                        <div style="position: absolute; left: 4mm; top: 43mm; font-size: 10px;">Scannez pour voir l'historique de l'appareil</div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>
