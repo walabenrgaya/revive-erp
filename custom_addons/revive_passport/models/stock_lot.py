@@ -14,14 +14,16 @@ class StockLot(models.Model):
         # le passeport suit le nouveau numéro et garde tout son historique.
         for lot in lots.filtered("x_passport_id"):
             lot.x_passport_id.sudo().lot_id = lot
-        # Sinon, un passeport par numéro de série d'appareil (les pièces n'en ont pas).
+        # Sinon, un passeport par numéro de série d'appareil. Une pièce détachée n'en a
+        # pas, même suivie par numéro de série : elle n'a pas de catégorie d'appareil.
         # sudo : la réception peut être validée par un utilisateur du stock
         # qui n'est pas dans les groupes ReVive.
+        Passport = self.env["revive.passport"].sudo()
         devices = lots.filtered(
-            lambda lot: not lot.x_passport_id and lot.product_id.tracking == "serial")
+            lambda lot: not lot.x_passport_id and lot.product_id.tracking == "serial"
+            and Passport._category_for_product(lot.product_id))
         if devices:
-            self.env["revive.passport"].sudo().create(
-                [{"lot_id": lot.id} for lot in devices])
+            Passport.create([{"lot_id": lot.id} for lot in devices])
         return lots
 
     def action_open_passport(self):
