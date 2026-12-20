@@ -50,6 +50,22 @@ class ResCompany(models.Model):
         return True
 
     @api.model
+    def _revive_update_reward_labels(self):
+        """Recalculer les récompenses de fidélité écrites en dollars (« $ 10 sur votre commande »).
+
+        Odoo enregistre ce texte à la création de la récompense : il ne change pas tout
+        seul quand la devise de la société change.
+        """
+        rewards = self.env["loyalty.reward"].with_context(active_test=False).search(
+            [("description", "like", "$")])
+        for lang, _name in self.env["res.lang"].get_installed():
+            for reward in rewards.with_context(lang=lang):
+                reward._compute_description()
+                # write : met aussi à jour le nom de l'article de remise
+                reward.write({"description": reward.description})
+        return True
+
+    @api.model
     def _revive_set_identity(self):
         """Remplacer l'identité de démonstration d'Odoo, affichée sur les devis et factures.
 
