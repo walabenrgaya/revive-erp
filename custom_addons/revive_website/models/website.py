@@ -30,6 +30,7 @@ class Website(models.Model):
             self.env["ir.ui.view"].search([("key", "=", key)]).active = False
 
         self._revive_hide_odoo_demo_products()
+        self._revive_archive_odoo_demo_pricelists()
         return True
 
     @api.model
@@ -46,3 +47,16 @@ class Website(models.Model):
             xmlids.filtered(lambda x: x.model == "product.product").mapped("res_id"))
         products = (templates.exists() | variants.exists().product_tmpl_id).filtered("is_published")
         products.is_published = False
+
+    @api.model
+    def _revive_archive_odoo_demo_pricelists(self):
+        """Archiver les listes de prix de démonstration d'Odoo (Noël, Benelux, EUR).
+
+        Sans liste de prix propre au pays du visiteur, Odoo prend la première trouvée :
+        « Benelux » enlevait 10 % à tous les prix de la boutique.
+        """
+        xmlids = self.env["ir.model.data"].search([
+            ("model", "=", "product.pricelist"),
+            ("module", "in", ("product", "website_sale")),
+        ])
+        self.env["product.pricelist"].browse(xmlids.mapped("res_id")).exists().active = False
