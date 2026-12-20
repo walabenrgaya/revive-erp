@@ -1,6 +1,6 @@
 {
   "id": "reviveWf2Main001",
-  "name": "WF2 - Reconditionnement (tâche 14)",
+  "name": "WF2 - Reconditionnement (tâches 14 et 26)",
   "nodes": [
     {
       "parameters": {
@@ -55,7 +55,8 @@
           "id": "odooReviveApi01",
           "name": "Odoo ReVive (n8n@revive.local)"
         }
-      }
+      },
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -94,7 +95,8 @@
           "id": "odooReviveApi01",
           "name": "Odoo ReVive (n8n@revive.local)"
         }
-      }
+      },
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -129,7 +131,8 @@
           "id": "odooReviveJson2001",
           "name": "Odoo ReVive JSON-2 (n8n)"
         }
-      }
+      },
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -168,13 +171,14 @@
           "id": "odooReviveApi01",
           "name": "Odoo ReVive (n8n@revive.local)"
         }
-      }
+      },
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
         "mode": "runOnceForAllItems",
         "language": "javaScript",
-        "jsCode": "// Tout ce dont les deux branches ont besoin, lu une seule fois\nconst ordre = $('Lire ordre').first().json;\nconst passeport = $('Lire passeport').first().json;\nconst modele = $('Lire modèle').first().json;\nif (ordre.x_intervention_type !== 'refurbish') throw new Error('Ordre ' + ordre.name + \" : ce n'est pas un reconditionnement\");\nconst pieces = (passeport.events || []).filter(e => e.type === 'repair').flatMap(e => e.parts);\nreturn [{ json: {\n  ordre_id: ordre.id,\n  ordre: ordre.name,\n  irreparable: ordre.x_irreparable === true,\n  passport_id: $('Lire numéro de série').first().json.x_passport_id[0],\n  numero: passeport.serial,\n  modele: modele.name,\n  produit_modele_id: modele.id,\n  categorie_produit_id: modele.categ_id ? modele.categ_id[0] : false,\n  categorie: passeport.category || (modele.categ_id ? modele.categ_id[1] : ''),\n  valeur_reference: modele.x_reference_value || 0,\n  grade: ordre.x_grade || passeport.grade || 'C',\n  batterie: ordre.x_battery_health || passeport.battery || 0,\n  pieces_changees: [...new Set(pieces)],\n} }];"
+        "jsCode": "// Tout ce dont les deux branches ont besoin, lu une seule fois\nconst ordre = $('Lire ordre').first().json;\nconst passeport = $('Lire passeport').first().json;\nconst modele = $('Lire modèle').first().json;\nconst etapes = (passeport.events || []).filter(e => ['buyback', 'resale', 'donor'].includes(e.type));\n// Webhook reçu deux fois : on s'arrête ici, sans message, car l'appareil est déjà traité\nif (etapes.length && etapes[etapes.length - 1].type !== 'buyback') return [];\nif (ordre.x_intervention_type !== 'refurbish') throw new Error('Ordre ' + ordre.name + \" : ce n'est pas un reconditionnement\");\nconst pieces = (passeport.events || []).filter(e => e.type === 'repair').flatMap(e => e.parts);\nreturn [{ json: {\n  ordre_id: ordre.id,\n  ordre: ordre.name,\n  irreparable: ordre.x_irreparable === true,\n  passport_id: $('Lire numéro de série').first().json.x_passport_id[0],\n  numero: passeport.serial,\n  modele: modele.name,\n  produit_modele_id: modele.id,\n  categorie_produit_id: modele.categ_id ? modele.categ_id[0] : false,\n  categorie: passeport.category || (modele.categ_id ? modele.categ_id[1] : ''),\n  valeur_reference: modele.x_reference_value || 0,\n  grade: ordre.x_grade || passeport.grade || 'C',\n  batterie: ordre.x_battery_health || passeport.battery || 0,\n  pieces_changees: [...new Set(pieces)],\n} }];"
       },
       "id": "7b2e0f14-0006-4c1a-9d2e-000000000006",
       "name": "Préparer données",
@@ -183,7 +187,8 @@
       "position": [
         1100,
         300
-      ]
+      ],
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -288,7 +293,8 @@
           "name": "Odoo ReVive (n8n@revive.local)"
         }
       },
-      "alwaysOutputData": true
+      "alwaysOutputData": true,
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -328,7 +334,8 @@
           "name": "Odoo ReVive (n8n@revive.local)"
         }
       },
-      "alwaysOutputData": true
+      "alwaysOutputData": true,
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -343,7 +350,8 @@
       "position": [
         1980,
         120
-      ]
+      ],
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -428,7 +436,8 @@
       "position": [
         2640,
         120
-      ]
+      ],
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -482,7 +491,7 @@
       "parameters": {
         "mode": "runOnceForAllItems",
         "language": "javaScript",
-        "jsCode": "const d = $('Garde-fou prix').first().json;\nconst fiche = $input.first().json.output;\nconst esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nreturn [{ json: {\n  name: fiche.titre,\n  list_price: d.prix,\n  categ_id: d.categorie_produit_id,\n  sale_ok: true,\n  is_published: true,\n  is_storable: true,\n  tracking: 'serial',\n  description_sale: fiche.description,\n  description_ecommerce: `<p>${esc(fiche.description)}</p>`,\n} }];"
+        "jsCode": "const d = $('Garde-fou prix').first().json;\nconst fiche = $input.first().json.output;\nconst esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nreturn [{ json: {\n  name: fiche.titre,\n  list_price: d.prix,\n  categ_id: d.categorie_produit_id,\n  sale_ok: true,\n  is_published: false, // publié par wf2_publish, une fois le stock et le passeport prêts\n  is_storable: true,\n  tracking: 'serial',\n  description_sale: fiche.description,\n  description_ecommerce: `<p>${esc(fiche.description)}</p>`,\n} }];"
       },
       "id": "7b2e0f14-0021-4c1a-9d2e-000000000021",
       "name": "Préparer produit",
@@ -491,7 +500,8 @@
       "position": [
         3300,
         120
-      ]
+      ],
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -523,7 +533,8 @@
           "id": "odooReviveApi01",
           "name": "Odoo ReVive (n8n@revive.local)"
         }
-      }
+      },
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -562,7 +573,8 @@
           "id": "odooReviveApi01",
           "name": "Odoo ReVive (n8n@revive.local)"
         }
-      }
+      },
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -577,12 +589,13 @@
       "position": [
         1760,
         480
-      ]
+      ],
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
         "method": "POST",
-        "url": "http://odoo:8069/json/2/revive.passport/wf2_add_parts",
+        "url": "http://odoo:8069/json/2/revive.passport/wf2_donate",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "sendHeaders": true,
@@ -600,12 +613,196 @@
         "options": {}
       },
       "id": "7b2e0f14-0032-4c1a-9d2e-000000000032",
-      "name": "Ajouter pièces au stock",
+      "name": "Classer donneur",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
         1980,
         480
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "odooReviveJson2001",
+          "name": "Odoo ReVive JSON-2 (n8n)"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://odoo:8069/json/2/revive.passport/wf2_publish",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Odoo-Database",
+              "value": "db_projet"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ ids: [$('Garde-fou prix').first().json.passport_id], product_tmpl_id: $json.id }) }}",
+        "options": {}
+      },
+      "id": "7b2e0f14-0023-4c1a-9d2e-000000000023",
+      "name": "Publier produit",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3740,
+        120
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "odooReviveJson2001",
+          "name": "Odoo ReVive JSON-2 (n8n)"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "mode": "append"
+      },
+      "id": "7b2e0f14-0040-4c1a-9d2e-000000000040",
+      "name": "Réunir branches",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        3960,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "vendeur",
+              "leftValue": "={{ Number($json.seller_partner_id) || 0 }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "7b2e0f14-0041-4c1a-9d2e-000000000041",
+      "name": "Vendeur connu ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        4180,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://odoo:8069/json/2/revive.loyalty.account/credit_for_origin",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Odoo-Database",
+              "value": "db_projet"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ partner_id: $json.seller_partner_id, origin: $json.origin, ref: $('Préparer données').first().json.ordre, passport_id: $json.passport_id }) }}",
+        "options": {}
+      },
+      "id": "7b2e0f14-0042-4c1a-9d2e-000000000042",
+      "name": "Créditer points",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4400,
+        200
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "odooReviveJson2001",
+          "name": "Odoo ReVive JSON-2 (n8n)"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Message pour le fil de l'ordre de réparation\nconst d = $('Préparer données').first().json;\nconst r = $('Réunir branches').first().json;\nlet body;\nif (r.result === 'published') {\n  const p = $('Garde-fou prix').first().json;\n  body = `Produit publié à ${p.prix} TND : ${r.product} (numéro de série ${r.serial}).`;\n  if (p.prix_secours) body += ' IA indisponible : prix calculé sur les ventes passées, à vérifier.';\n} else {\n  const n = r.count;\n  body = `Appareil classé donneur, ${n} pièce${n > 1 ? 's' : ''} ajoutée${n > 1 ? 's' : ''} au stock`\n    + (n ? ' : ' + r.parts.join(', ') : '') + '.';\n}\nconst points = $input.first().json;\nif (!r.seller_partner_id) body += ' Pas de vendeur connu : aucun point crédité.';\nelse if (points.credited !== undefined) body += ` ${points.credited} points crédités au vendeur.`;\nelse body += ' Points du vendeur non crédités : à faire à la main.';\nreturn [{ json: { ordre_id: d.ordre_id, body } }];"
+      },
+      "id": "7b2e0f14-0043-4c1a-9d2e-000000000043",
+      "name": "Rédiger message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4620,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Une étape a échoué : le technicien est prévenu dans le fil de l'ordre\nconst brouillon = $('Créer produit').isExecuted && $('Créer produit').first(0)?.json?.id; // 0 = sortie succès\nlet body = 'Publication automatique échouée, à faire à la main.';\nif (brouillon) body += ` Le produit créé (n° ${brouillon}) est resté non publié.`;\nreturn [{ json: { ordre_id: $('Ordre terminé').first().json.body._id, body } }];"
+      },
+      "id": "7b2e0f14-0044-4c1a-9d2e-000000000044",
+      "name": "Rédiger échec",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4400,
+        620
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://odoo:8069/json/2/repair.order/message_post",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Odoo-Database",
+              "value": "db_projet"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ ids: [$json.ordre_id], body: $json.body }) }}",
+        "options": {}
+      },
+      "id": "7b2e0f14-0045-4c1a-9d2e-000000000045",
+      "name": "Message dans l'ordre",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4840,
+        300
       ],
       "credentials": {
         "httpHeaderAuth": {
@@ -635,6 +832,13 @@
             "type": "main",
             "index": 0
           }
+        ],
+        [
+          {
+            "node": "Rédiger échec",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
@@ -643,6 +847,13 @@
         [
           {
             "node": "Lire passeport",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Rédiger échec",
             "type": "main",
             "index": 0
           }
@@ -657,6 +868,13 @@
             "type": "main",
             "index": 0
           }
+        ],
+        [
+          {
+            "node": "Rédiger échec",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
@@ -665,6 +883,13 @@
         [
           {
             "node": "Préparer données",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Rédiger échec",
             "type": "main",
             "index": 0
           }
@@ -679,6 +904,13 @@
             "type": "main",
             "index": 0
           }
+        ],
+        [
+          {
+            "node": "Rédiger échec",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
@@ -687,6 +919,13 @@
         [
           {
             "node": "Lire catégorie",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Rédiger échec",
             "type": "main",
             "index": 0
           }
@@ -701,6 +940,13 @@
             "type": "main",
             "index": 0
           }
+        ],
+        [
+          {
+            "node": "Rédiger échec",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
@@ -709,6 +955,13 @@
         [
           {
             "node": "IA prix",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Rédiger échec",
             "type": "main",
             "index": 0
           }
@@ -734,6 +987,13 @@
             "type": "main",
             "index": 0
           }
+        ],
+        [
+          {
+            "node": "Rédiger échec",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
@@ -756,6 +1016,13 @@
             "type": "main",
             "index": 0
           }
+        ],
+        [
+          {
+            "node": "Rédiger échec",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
@@ -767,6 +1034,13 @@
             "type": "main",
             "index": 0
           }
+        ],
+        [
+          {
+            "node": "Rédiger échec",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
@@ -774,7 +1048,119 @@
       "main": [
         [
           {
-            "node": "Ajouter pièces au stock",
+            "node": "Classer donneur",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Rédiger échec",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Créer produit": {
+      "main": [
+        [
+          {
+            "node": "Publier produit",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Rédiger échec",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Publier produit": {
+      "main": [
+        [
+          {
+            "node": "Réunir branches",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Rédiger échec",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Réunir branches": {
+      "main": [
+        [
+          {
+            "node": "Vendeur connu ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vendeur connu ?": {
+      "main": [
+        [
+          {
+            "node": "Créditer points",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Rédiger message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Créditer points": {
+      "main": [
+        [
+          {
+            "node": "Rédiger message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Rédiger message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rédiger message": {
+      "main": [
+        [
+          {
+            "node": "Message dans l'ordre",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rédiger échec": {
+      "main": [
+        [
+          {
+            "node": "Message dans l'ordre",
             "type": "main",
             "index": 0
           }
@@ -829,6 +1215,24 @@
         [
           {
             "node": "Fiche de secours",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classer donneur": {
+      "main": [
+        [
+          {
+            "node": "Réunir branches",
+            "type": "main",
+            "index": 1
+          }
+        ],
+        [
+          {
+            "node": "Rédiger échec",
             "type": "main",
             "index": 0
           }
