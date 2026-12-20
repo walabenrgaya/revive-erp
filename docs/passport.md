@@ -89,6 +89,10 @@ Si `x_passport_id` vaut `false`, l'appareil n'a pas de passeport : le workflow p
 - `get_passport_data()` : renvoie les données du passeport
 - `mark_for_sale(product_tmpl_id)` : état `for_sale` + événement `resale`
 - `mark_as_donor()` : état `donor` + événement `donor`
+- `wf2_publish(product_tmpl_id)` (tâche 26) : sort l'ancien numéro de série du stock, crée le nouveau (`<ancien>-R`) avec le même passeport et une quantité de 1, ajoute le QR code et le lien à la fiche, publie le produit et appelle `mark_for_sale`
+- `wf2_donate(part_ids)` (tâche 26) : sort l'appareil du stock, ajoute 1 exemplaire de chaque pièce et appelle `mark_as_donor`
+
+Le workflow 2 appelle `wf2_publish` ou `wf2_donate`. Chacune fait tout dans une seule transaction et refuse un appareil déjà traité depuis son dernier rachat.
 
 ### Exemple de réponse de `get_passport_data` (valeurs fictives)
 
