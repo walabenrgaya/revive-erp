@@ -1,0 +1,8 @@
+; Copier ce fichier en config/odoo.conf (jamais poussé) et choisir son propre mot de passe.
+; Le mot de passe de PostgreSQL est dans .env (POSTGRES_PASSWORD).
+[options]
+addons_path = /mnt/extra-addons
+admin_passwd = a_remplacer
+db_host = db
+db_port = 5432
+db_user = odoo
