@@ -178,6 +178,33 @@ class TestPassportBuyback(PassportCommon):
         self.assertEqual(len(self._events(passport, "buyback")), 2)
         self.assertEqual(len(self._repairs(lot)), 2)
 
+    def test_sold_on_delivery(self):
+        """Un appareil en vente livré au client passe à « Vendu » et compte toujours."""
+        lot = self._receive(self.phone, serial="VENTE-001").move_line_ids.lot_id
+        passport = lot.x_passport_id
+        passport.state = "for_sale"
+        warehouse = self.env["stock.warehouse"].search(
+            [("company_id", "=", self.env.company.id)], limit=1)
+        customers = self.env.ref("stock.stock_location_customers")
+        picking = self.env["stock.picking"].create({
+            "picking_type_id": warehouse.out_type_id.id,
+            "location_id": self.stock.id,
+            "location_dest_id": customers.id,
+            "move_ids": [(0, 0, {
+                "product_id": self.phone.id,
+                "product_uom_qty": 1,
+                "location_id": self.stock.id,
+                "location_dest_id": customers.id,
+            })],
+        })
+        picking.action_confirm()
+        picking.action_assign()
+        picking.move_ids.picked = True
+        picking._action_done()
+        self.assertEqual(picking.state, "done")
+        self.assertEqual(passport.state, "sold")
+        self.assertEqual(passport.co2_saved_kg, self.category.co2_saved_kg)
+
     def test_part_is_not_a_buyback(self):
         """Réception d'une pièce avec numéro de série : ni passeport ni réparation."""
         lot = self._receive(self.serial_part, serial="PIECE-002").move_line_ids.lot_id
