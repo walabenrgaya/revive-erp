@@ -148,3 +148,17 @@ Accessible sans connexion, via le QR code collé sur l'appareil.
 Propriétaires : affichés comme « Propriétaire 1, 2… » si besoin, jamais avec nom ni e-mail.
 
 Jamais affichés publiquement : `partner_id`, `seller_partner_id`, nom ou e-mail d'un client, et tout ce qui est renvoyé à n8n pour les points.
+
+## 8. Création, rachat et tests (tâche 18)
+
+- Un passeport est créé seulement pour un produit suivi par numéro de série **et** rangé dans une catégorie d'appareil (Smartphone, Ordinateur portable, Tablette). Une pièce détachée n'en a pas.
+- Une réception déjà terminée n'est jamais traitée deux fois.
+- Un appareil racheté revient à l'état `in_repair`, même s'il était `sold` ou `returned` : il ne compte plus dans le CO₂ économisé jusqu'à sa remise en vente.
+
+Lancer les tests sur une base neuve (jamais sur `db_projet`) :
+
+```bash
+docker compose exec odoo odoo -d test_passport_t18 --load-language fr_FR --stop-after-init --no-http
+docker compose exec odoo odoo -d test_passport_t18 --with-demo -i revive_website --stop-after-init --no-http
+docker compose exec odoo odoo -d test_passport_t18 -u revive_passport --test-tags /revive_passport --stop-after-init --http-port 8070
+```
