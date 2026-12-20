@@ -2,3 +2,4 @@
 from . import repair_order
 from . import product_template
 from . import crm_lead
+from . import res_company

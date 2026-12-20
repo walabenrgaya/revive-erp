@@ -9,8 +9,8 @@ Stack : **Odoo 19 Community**, **PostgreSQL 16** et **n8n**, lancés avec Docker
 revive-erp/
 ├── docker-compose.yml   # db (PostgreSQL 16), odoo (Odoo 19), n8n
 ├── .env.example         # variables à copier dans .env (jamais poussé)
-├── config/odoo.conf     # configuration d'Odoo
-├── custom_addons/       # modules Odoo : revive_base, revive_passport, revive_loyalty
+├── config/odoo.conf.example  # à copier en config/odoo.conf (jamais poussé)
+├── custom_addons/       # modules Odoo : revive_base, revive_passport, revive_loyalty, revive_website
 ├── workflows/           # workflows n8n exportés (.json)
 └── docs/                # diagrammes, notes techniques, captures
 ```
@@ -30,11 +30,16 @@ revive-erp/
    cd revive-erp
    ```
 
-2. Créer le fichier des secrets à partir du modèle :
+2. Créer les deux fichiers de configuration à partir des modèles :
 
    ```bash
    cp .env.example .env
+   cp config/odoo.conf.example config/odoo.conf
    ```
+
+   Dans `.env`, remplir `POSTGRES_PASSWORD` (obligatoire) et les clés API.
+   Dans `config/odoo.conf`, choisir son propre `admin_passwd`.
+   Ces deux fichiers restent sur l'ordinateur : Git les ignore.
 
 3. Démarrer les conteneurs :
 
@@ -44,12 +49,20 @@ revive-erp/
    ```
 
 4. Créer la base Odoo sur http://localhost:8069 :
-   - Master Password : `master_password_123`
+   - Master Password : la valeur de `admin_passwd` dans `config/odoo.conf`
    - Database Name : `db_projet`
    - Email : `admin@projet.com` — Password : `admin`
+   - Language : French — Country : Tunisia
    - **Cocher « Demo data »** (nécessaire pour les données de démo de `revive_base`)
 
-5. Créer son compte n8n local sur http://localhost:5678.
+5. Installer le module `revive_website` : il installe tous les autres, règle la devise en
+   dinars tunisiens (TND) et prépare la boutique.
+
+   ```bash
+   docker compose exec odoo odoo -d db_projet -i revive_website --stop-after-init --no-http
+   ```
+
+6. Créer son compte n8n local sur http://localhost:5678.
 
 ## Travailler en équipe
 
