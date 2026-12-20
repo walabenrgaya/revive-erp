@@ -7,7 +7,7 @@ Stack : **Odoo 19 Community**, **PostgreSQL 16** et **n8n**, lancés avec Docker
 
 ```
 revive-erp/
-├── docker-compose.yml   # db (PostgreSQL 16), odoo (Odoo 19), n8n
+├── docker-compose.yml   # db (PostgreSQL 16), odoo (Odoo 19), n8n, mailpit
 ├── .env.example         # variables à copier dans .env (jamais poussé)
 ├── config/odoo.conf.example  # à copier en config/odoo.conf (jamais poussé)
 ├── custom_addons/       # modules Odoo : revive_base, revive_passport, revive_loyalty, revive_website
@@ -45,7 +45,7 @@ revive-erp/
 
    ```bash
    docker compose up -d
-   docker ps        # db, odoo et n8n doivent être « Up »
+   docker ps        # db, odoo, n8n et mailpit doivent être « Up »
    ```
 
 4. Créer la base Odoo sur http://localhost:8069 :
@@ -63,6 +63,13 @@ revive-erp/
    ```
 
 6. Créer son compte n8n local sur http://localhost:5678.
+
+7. Relier les e-mails de n8n à Mailpit, la boîte mail de démonstration. Dans n8n, ouvrir
+   l'identifiant SMTP du nœud « Envoyer e-mail » (workflow 1) et mettre :
+   - Host : `mailpit` — Port : `1025`
+   - User et Password : vides — SSL/TLS : désactivé
+
+   Les e-mails s'affichent sur http://localhost:8025. Aucun ne part sur Internet.
 
 ## Travailler en équipe
 
