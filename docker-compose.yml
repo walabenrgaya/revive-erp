@@ -4,7 +4,7 @@ services:
     environment:
       - POSTGRES_DB=postgres
       - POSTGRES_USER=odoo
-      - POSTGRES_PASSWORD=odoo
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?Ajouter POSTGRES_PASSWORD dans .env, voir .env.example}
     volumes:
       - odoo19-db-data:/var/lib/postgresql/data
 
@@ -18,6 +18,8 @@ services:
       - ./config:/etc/odoo
       - ./custom_addons:/mnt/extra-addons
       - odoo19-web-data:/var/lib/odoo
+    environment:
+      - PGPASSWORD=${POSTGRES_PASSWORD:?Ajouter POSTGRES_PASSWORD dans .env, voir .env.example}
     command: --dev=all
 
   n8n:

@@ -30,6 +30,8 @@ dépendent de celui-ci.
         "security/ir.model.access.csv",
         "views/repair_order_views.xml",
         "views/website_chat_widget.xml",
+        "data/currency.xml",
+        "data/company.xml",
         "data/crm_data.xml",
         "data/users_data.xml",
         "data/n8n_rights.xml",
