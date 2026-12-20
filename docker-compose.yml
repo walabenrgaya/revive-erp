@@ -37,6 +37,13 @@ services:
       - N8N_SECURE_COOKIE=false
       - WEBHOOK_URL=http://localhost:5678/
 
+  # Boîte mail de démonstration : reçoit les e-mails des workflows, sans rien envoyer dehors
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8025:8025"
+
 volumes:
   odoo19-db-data:
   odoo19-web-data:

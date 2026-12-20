@@ -30,4 +30,9 @@ class StockPicking(models.Model):
                     "x_intervention_type": "refurbish",
                     "internal_notes": f"Reconditionnement après le rachat {picking.purchase_id.name}",
                 })
+        # Vente : un appareil remis en vente est livré au client, il passe à « Vendu »
+        for picking in todo.filtered(
+                lambda p: p.state == "done" and p.picking_type_code == "outgoing"):
+            passports = picking.move_line_ids.lot_id.sudo().x_passport_id
+            passports.filtered(lambda p: p.state == "for_sale").state = "sold"
         return res
