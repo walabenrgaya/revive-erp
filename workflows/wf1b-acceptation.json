@@ -212,8 +212,7 @@
       "parameters": {
         "method": "POST",
         "url": "=http://odoo:8069/json/2/{{ $json.modele }}/{{ $json.methode }}",
-        "authentication": "predefinedCredentialType",
-        "nodeCredentialType": "odooApiKeyApi",
+        "authentication": "genericCredentialType",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -232,7 +231,8 @@
               "responseFormat": "text"
             }
           }
-        }
+        },
+        "genericAuthType": "httpHeaderAuth"
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -243,9 +243,9 @@
       "id": "13f2c265-959f-4073-a684-6ce50d9e63d8",
       "name": "Confirmer document",
       "credentials": {
-        "odooApiKeyApi": {
-          "id": "P8GUDx9gewxciWkk",
-          "name": "Odoo (API Key) account"
+        "httpHeaderAuth": {
+          "id": "odooReviveJson2001",
+          "name": "Odoo ReVive JSON-2 (n8n)"
         }
       },
       "onError": "continueErrorOutput"
