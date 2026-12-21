@@ -37,6 +37,7 @@ La répartition des rôles est une proposition, à valider par l'équipe.
 
 - L'IA ne répond pas : montrer une exécution réussie dans l'historique de n8n. Sans réponse fiable (photo floue, par exemple), la demande passe en « Diagnostic manuel ».
 - Pas de connexion internet : le diagnostic, la fiche IA et le chatbot ne marchent pas ; tout le reste d'Odoo marche. Prévoir un partage de connexion.
+- Une étape cassée ou un PC en panne : restaurer la sauvegarde de la veille, en 2 minutes. Le détail est dans [sauvegarde.md](sauvegarde.md).
 
 ## Résultats du test
 
