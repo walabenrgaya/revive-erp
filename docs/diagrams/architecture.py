@@ -54,8 +54,9 @@ box(40, 40, 40, 42, "odoo : Odoo 19  (port 8069)", [
     "    QR, page publique, impact",
     "  • revive_loyalty : points,",
     "    niveaux, portail",
-    "Site web, eCommerce, CRM,",
-    "Réparation, Stock, Achats",
+    "  • revive_website : habillage",
+    "Modules natifs : site, CRM,",
+    "ventes, réparation, stock…",
 ], edge=ODOO, face=ODOO_BG)
 
 box(40, 8, 40, 22, "db : PostgreSQL 16", ["Base db_projet", "Volume odoo19-db-data", "(données conservées)"], edge=DB, face=DB_BG)
@@ -75,7 +76,7 @@ box(94, 40, 30, 42, "n8n  (port 5678)", [
 
 # Services externes
 box(136, 54, 28, 22, "Google Gemini", ["API d'IA (HTTPS)", "gemini-3.1-flash-lite", "photos, prix, fiche,", "chatbot"], edge=EXT, face=EXT_BG)
-box(136, 22, 28, 18, "Serveur e-mail", ["SMTP", "devis et offre", "de rachat au client"], edge=EXT, face=EXT_BG)
+box(94, 8, 30, 20, "mailpit  (port 8025)", ["Boîte mail de démo :", "devis et offres de rachat,", "sans envoi sur Internet"], edge=EXT, face=EXT_BG)
 
 # Flux
 arrow((28, 72), (40, 72), "HTTP :8069", color=ODOO, ly=74.5)
@@ -92,10 +93,10 @@ ax.text(87.2, 54.2, "JSON-RPC", ha="center", va="bottom", fontsize=9.6, color=N8
 ax.text(87.2, 50, "JSON-2", ha="center", va="top", fontsize=9.6, color=N8N,
         bbox=dict(boxstyle="round,pad=0.25", facecolor="white", edgecolor="none"))
 arrow((124, 65), (136, 65), "HTTPS", color=EXT, ly=67.5)
-arrow((124, 46), (136, 33), "SMTP", color=EXT, lx=131.5, ly=41.5)
+arrow((109, 40), (109, 28), "SMTP", color=EXT, lx=114, ly=34)
 
 # Légende
-ax.text(85, 28, "Odoo → n8n : règles d'automatisation\nqui appellent les webhooks.\n\nn8n → Odoo : nœud Odoo (JSON-RPC)\net API JSON-2 d'Odoo 19.\nClé dans les identifiants n8n,\njamais dans un workflow.",
+ax.text(134, 46, "Odoo → n8n : règles d'automatisation\nqui appellent les webhooks.\n\nn8n → Odoo : nœud Odoo (JSON-RPC)\net API JSON-2 d'Odoo 19.\nClé dans les identifiants n8n,\njamais dans un workflow.",
         ha="left", va="top", fontsize=9, color=MUTED, linespacing=1.6)
 
 fig.savefig(out, bbox_inches="tight", facecolor="white")

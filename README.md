@@ -71,6 +71,15 @@ revive-erp/
 
    Les e-mails s'affichent sur http://localhost:8025. Aucun ne part sur Internet.
 
+## Sauvegarde et plan B
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\sauvegarde.ps1
+```
+
+Restauration sur un autre PC, contenu de la sauvegarde et plan B de la démo :
+[docs/sauvegarde.md](docs/sauvegarde.md).
+
 ## Travailler en équipe
 
 ```bash
