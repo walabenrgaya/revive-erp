@@ -36,6 +36,8 @@ services:
       - N8N_PORT=5678
       - N8N_SECURE_COOKIE=false
       - WEBHOOK_URL=http://localhost:5678/
+      # Sans réponse de l'IA après 20 s, l'appel échoue et le plan de secours démarre (défaut : 1 heure)
+      - N8N_AI_TIMEOUT_MAX=20000
 
   # Boîte mail de démonstration : reçoit les e-mails des workflows, sans rien envoyer dehors
   mailpit:
